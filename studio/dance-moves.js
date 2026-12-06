@@ -29,10 +29,10 @@ export const nativeMoves={
   hopStepRight:{name:"向右跳一步",command:"jump",landingY:.32,relativeLanding:true,hint:"从当前位置向右跳 32 cm，可接在左跳后回位；真机执行原地起跳。",mix:{height:1}},
   fold:{name:"卧下收纳",command:"lock",hint:"真机姿态切换",mix:{}},
   rise:{name:"起身",command:"unlock",hint:"真机姿态切换",mix:{}},
-  flipFront:{name:"前空翻",command:"flip1",hint:"真机固件动作",mix:{}},
-  flipBack:{name:"后空翻",command:"flip2",hint:"真机固件动作",mix:{}},
-  flipLeft:{name:"左空翻",command:"flip3",hint:"真机固件动作",mix:{}},
-  flipRight:{name:"右空翻",command:"flip4",hint:"真机固件动作",mix:{}},
+  flipFront:{name:"前空翻",command:"flip1",hint:"固件空翻动作，舞台显示分镜示意。",mix:{}},
+  flipBack:{name:"后空翻",command:"flip2",hint:"固件空翻动作，舞台显示分镜示意。",mix:{}},
+  flipLeft:{name:"左空翻",command:"flip3",hint:"固件空翻动作，舞台显示分镜示意。",mix:{}},
+  flipRight:{name:"右空翻",command:"flip4",hint:"固件空翻动作，舞台显示分镜示意。",mix:{}},
 };
 export const basicSkills = {
   ...foundations,...nativeMoves,

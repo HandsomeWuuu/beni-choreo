@@ -1,5 +1,5 @@
-import {rehearsal} from "./rehearsal.js?v=axis-library1";
-import {skills} from "./dance-library.js?v=axis-library1";
+import {rehearsal} from "./rehearsal.js?v=axis-library4";
+import {skills} from "./dance-library.js?v=axis-library4";
 
 // Compute the current score once. A step plays its interval in that trace, so
 // its starting posture includes the preceding movement, even after a reorder.

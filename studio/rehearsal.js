@@ -1,5 +1,5 @@
-import {skills} from "./dance-library.js?v=axis-library1";
-import {jumpCue,minimumJumpCycle,movementSignal} from "./dance-moves.js?v=axis-library1";
+import {skills} from "./dance-library.js?v=axis-library4";
+import {jumpCue,minimumJumpCycle,movementSignal} from "./dance-moves.js?v=axis-library4";
 
 export function sameBeatGroup(skill,{bpm=96,beats=4,amplitude=85,repeat=1}={}){
   return {name:skills[skill].name,bpm,parts:[{skill,beats,amplitude,repeat}]};

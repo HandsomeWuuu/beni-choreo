@@ -1,8 +1,8 @@
-import {jumpTimingIssue,simulationView} from "./rehearsal.js?v=axis-library1";
-import {bindSequencePreview} from "./sequence-preview.js?v=axis-library1";
+import {jumpTimingIssue,simulationView} from "./rehearsal.js?v=axis-library4";
+import {bindSequencePreview} from "./sequence-preview.js?v=axis-library4";
 import {bindStepSorting} from "./motion-sort.js?v=edit1";
-import {jumpCue,movementSignal} from "./dance-moves.js?v=axis-library1";
-import {availableSkills,skills} from "./dance-library.js?v=axis-library1";
+import {jumpCue,movementSignal} from "./dance-moves.js?v=axis-library4";
+import {availableSkills,skills} from "./dance-library.js?v=axis-library4";
 export {skills};
 export const axes = {
   turn:   {label:"转向", center:1000, color:"#ffc285"},

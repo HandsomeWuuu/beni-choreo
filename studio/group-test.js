@@ -1,7 +1,8 @@
-import {rehearsal,sameBeatGroup,sameBeatPoseSpans,simulationView} from "./rehearsal.js?v=axis-library1";
-import {axes, skills, groupTemplates, templateGroup} from "./motion-studio.js?v=axis-library1";
+import {rehearsal,sameBeatGroup,sameBeatPoseSpans,simulationView} from "./rehearsal.js?v=axis-library4";
+import {axes, skills, groupTemplates, templateGroup} from "./motion-studio.js?v=axis-library4";
 
-import {actionCatalogGroups,composites} from "./dance-library.js?v=axis-library1";
+import {actionAxes,actionCatalogGroups,actionCombinationGroups,actionFamilies,composites,flipSkills} from "./dance-library.js?v=axis-library4";
+import {axisCoverageView} from "./axis-catalog.js?v=axis-library4";
 
 const sections={
   move:{title:"同拍动作组",hint:"多个动作在同一拍叠加"},
@@ -10,7 +11,6 @@ const sections={
 };
 const amplitudeKey="beni.rehearsal.amplitude.v1";
 const beatChoices=[1,2,4,8],repeatChoices=[1,2,3,4,6,8];
-const actionAxes={turn:"机身偏航",gimbal:"云台偏航",pitch:"俯仰",roll:"横滚",height:"升降",forward:"前后"};
 
 function readDefaultAmplitude(){
   try{
@@ -30,6 +30,7 @@ export function createGroupTest({studio,card,esc,getState,useMove}) {
   let section="move",key,selected=0,solo=false,plan,scene,controller,frame,playing=false,live=false,position=0;
   const viewpoint={},homeViewpoint={axisDistance:.68};
   const jumpViewpoint={axisDistance:.90,offset:[.76,-.46,.22],targetHeight:.19};
+  const flipViewpoint={axisDistance:.94,offset:[.73,-.64,.23],targetHeight:.19};
   const cast={formation:"line",members:[{skinId:"white",prop:"none"}]};
   let preferred=readDefaultAmplitude(),override=null;
   function sourceGroup(){
@@ -51,23 +52,32 @@ export function createGroupTest({studio,card,esc,getState,useMove}) {
     return {...g,parts,amplitude};
   }
   function actionCatalog(){
-    const groups=actionCatalogGroups();
-    const filters=["全部",...new Set(groups.map(group=>group.filter))];
+    const combinations=actionCombinationGroups(),groups=actionCatalogGroups(combinations);
+    const families=actionFamilies.map(family=>{
+      const members=groups.filter(group=>group.filter===family);
+      const count=members.reduce((total,group)=>total+group.moves.length,0);
+      const coverage=axisCoverageView(combinations.filter(group=>group.filter===family),esc);
+      const cards=members.map(({name,moves,axes:groupAxes})=>`
+        <section class="action-group" data-action-group="${esc(name)}">
+          <h3>${esc(name)}${groupAxes?`<small>${groupAxes.length>3?`${groupAxes.length} 轴 · `:""}${moves.length} 个</small>`:""}</h3>
+          <div class="action-group-grid">${moves.map(([id,move])=>`
+            <button type="button" data-action-move="${esc(id)}" aria-pressed="false">
+              <strong>${esc(move.name)}</strong><small>${[...(groupAxes?[]:Object.keys(move.mix).map(axis=>actionAxes[axis])),
+                ...(move.simulationOnly?["仿真"]:[]),...(move.jumpPhase?["起跳"]:[]),
+                ...(flipSkills.includes(id)?["分镜示意"]:[])].join(" · ")}</small>
+            </button>`).join("")}</div>
+        </section>`).join("");
+      return `<details class="catalog-family" name="action-family" data-action-family="${esc(family)}">
+        <summary><strong>${esc(family)}</strong><span>${count} 个动作</span></summary>
+        <div class="catalog-family-body">${coverage}${cards || '<p class="section-note">这一类还没有同拍动作。</p>'}</div>
+      </details>`;
+    }).join("");
     return card("动作列表",`
       <div class="actions-catalog-head">
         <input id="action-search" type="search" placeholder="搜索动作或运动轴" aria-label="搜索动作">
-        <div id="action-filters" role="group" aria-label="按类别筛选">${filters.map((name,i)=>`
-          <button type="button" data-action-filter="${esc(name)}" aria-pressed="${i===0}">${esc(name)}</button>`).join("")}</div>
       </div>
-      <div id="action-choices" aria-label="动作列表">${groups.map(({name,moves,filter},i)=>`
-        <section class="action-group" data-action-group="${esc(name)}" data-action-kind="${esc(filter)}" aria-labelledby="action-group-${i}">
-          <h3 id="action-group-${i}">${esc(name)}</h3>
-          <div class="action-group-grid">${moves.map(([id,move])=>`
-            <button type="button" data-action-move="${esc(id)}" aria-pressed="false">
-              <strong>${esc(move.name)}</strong><small>${[...Object.keys(move.mix).map(axis=>actionAxes[axis]),
-                ...(move.simulationOnly?["仿真"]:[]),...(move.jumpPhase?["起跳"]:[])].join(" · ")}</small>
-            </button>`).join("")}</div>
-        </section>`).join("")}</div><p id="action-empty" role="status" hidden>没找到匹配的动作。</p>`,
+      <div id="action-results"><div id="action-choices" aria-label="动作列表">${families}</div>
+        <p id="action-empty" role="status" hidden>没找到匹配的动作。</p></div>`,
       `<span class="actions-count">${groups.reduce((count,group)=>count+group.moves.length,0)} 个动作</span>`);
   }
   function page(focused=false){
@@ -178,6 +188,7 @@ export function createGroupTest({studio,card,esc,getState,useMove}) {
     if(single)$("gt-meta").textContent=skills[key.slice(5)].hint+(actionsOnly?"":" · "+$("gt-meta").textContent);
     if(actionsOnly){
       $("action-title").textContent=g.name;
+      $("gt-sim").textContent=flipSkills.includes(g.parts[0].skill)?"分镜预演":"仿真试跳";
       const beats=$("action-beats");
       if(beats.children.length!==g.parts[0].beats){
         beats.replaceChildren(...Array.from({length:g.parts[0].beats},(_,i)=>{
@@ -218,7 +229,8 @@ export function createGroupTest({studio,card,esc,getState,useMove}) {
     try{
       const {preparePhysics}=await import("./dance-physics.js?v=axis-library1");
       signal.throwIfAborted();
-      const camera=actionsOnly?(plan.jumpTimes.length?jumpViewpoint:homeViewpoint):viewpoint;
+      const flip=flipSkills.includes(rehearsalGroup.parts[0]?.skill);
+      const camera=actionsOnly?(flip?flipViewpoint:plan.jumpTimes.length?jumpViewpoint:homeViewpoint):viewpoint;
       const model=await preparePhysics({root,start:0,end:plan.duration,viewpoint:camera,ensemble:cast,stage:actionsOnly,poseSpans,
         sample:t=>plan.at(t).signal,story:plan.story,hits:plan.hits,jumpTimes:plan.jumpTimes,signal,onProgress:()=>{}});
       if(signal.aborted){model.dispose();return;}
@@ -226,8 +238,9 @@ export function createGroupTest({studio,card,esc,getState,useMove}) {
       if(actionsOnly)scene.changeLook("atrium");
       renderReport();paint(position);
       if(solo || key.startsWith("move:")){
-        const primary=Object.keys(skills[plan.parts[0].part.skill].mix)[0];
-        if(primary==="roll")scene.frontView();
+        const {mix}=skills[plan.parts[0].part.skill];
+        const primary=Object.keys(mix)[0];
+        if(primary==="roll" && !mix.forward)scene.frontView();
         if(primary==="pitch")scene.sideView();
       }
       if(!live)$("gt-status").textContent="就绪";sync();
@@ -253,12 +266,13 @@ export function createGroupTest({studio,card,esc,getState,useMove}) {
   function playSim(){
     if(!scene || live || playing)return;
     if(actionsOnly || position>=plan.duration-.001)position=0;
-    const from=position,start=performance.now();playing=true;sync();$("gt-status").textContent="仿真中";
+    const flip=actionsOnly && flipSkills.includes(key.slice(5));
+    const from=position,start=performance.now();playing=true;sync();$("gt-status").textContent=flip?"分镜预演中":"仿真中";
     function tick(){
       const t=Math.min(plan.duration,from+(performance.now()-start)/1000);
       paint(t);
       if(t<plan.duration)frame=requestAnimationFrame(tick);
-      else {playing=false;$("gt-status").textContent="试跳完毕";sync();}
+      else {playing=false;$("gt-status").textContent=flip?"分镜播放完毕":"试跳完毕";sync();}
     }
     tick();
   }
@@ -309,10 +323,10 @@ export function createGroupTest({studio,card,esc,getState,useMove}) {
       const previousSection=section;
       showSection("move");
       section=previousSection;
-      const choices=$("action-choices");
+      const choices=$("action-choices"),results=$("action-results");
       const buttons=Array.from(choices.querySelectorAll("[data-action-move]"));
-      const filters=$("action-filters"),search=$("action-search");
-      let filter="全部";
+      const search=$("action-search"),families=Array.from(choices.children);
+      let searching=false,priorFamily;
       function selectMove(id){
         homePick=id;key="move:"+id;selected=0;solo=false;
         for(const button of buttons)button.setAttribute("aria-pressed",String(button.dataset.actionMove===id));
@@ -324,28 +338,37 @@ export function createGroupTest({studio,card,esc,getState,useMove}) {
         selectMove(id);prepare();
       };
       function filterActions(){
-        const query=search.value.trim().toLowerCase();
-        for(const group of choices.children){
-          const label=group.dataset.actionGroup,chosen=filter==="全部" || filter===group.dataset.actionKind;
-          let matches=0;
-          for(const button of group.querySelectorAll("[data-action-move]")){
-            const move=skills[button.dataset.actionMove];
-            button.hidden=![button.textContent,move.hint,label].some(text=>text.toLowerCase().includes(query));
-            if(!button.hidden)matches++;
+        const terms=search.value.trim().toLowerCase().split(/[\s+＋]+/).filter(Boolean);
+        const hasSearch=terms.length>0;
+        if(hasSearch && !searching)priorFamily=families.find(family=>family.open);
+        for(const family of families){
+          const groups=Array.from(family.querySelectorAll("[data-action-group]"));
+          for(const group of groups){
+            let matches=0;
+            for(const button of group.querySelectorAll("[data-action-move]")){
+              const move=skills[button.dataset.actionMove];
+              const text=`${button.textContent} ${move.hint} ${group.dataset.actionGroup} ${family.dataset.actionFamily}`.toLowerCase();
+              button.hidden=!terms.every(term=>text.includes(term));
+              if(!button.hidden)matches++;
+            }
+            group.hidden=hasSearch && matches===0;
           }
-          group.hidden=!chosen || matches===0;
+          const coverage=family.querySelector(".axis-coverage");
+          if(coverage)coverage.hidden=hasSearch;
+          family.hidden=hasSearch && groups.every(group=>group.hidden);
+          if(hasSearch){
+            family.removeAttribute("name");
+            family.open=!family.hidden;
+          }else if(searching){
+            family.open=family===priorFamily;
+            family.setAttribute("name","action-family");
+          }
         }
-        $("action-empty").hidden=Array.from(choices.children).some(group=>!group.hidden);
-        choices.scrollTop=0;
+        searching=hasSearch;
+        $("action-empty").hidden=families.some(family=>!family.hidden);
+        results.scrollTop=0;
       }
       search.oninput=filterActions;
-      filters.onclick=event=>{
-        const button=event.target.closest("[data-action-filter]");
-        if(!button)return;
-        filter=button.dataset.actionFilter;
-        for(const tab of filters.children)tab.setAttribute("aria-pressed",String(tab===button));
-        filterActions();
-      };
       for(const field of ["bpm","beats","repeat"]){
         const input=$("gt-"+field);
         input.value=timing[field];

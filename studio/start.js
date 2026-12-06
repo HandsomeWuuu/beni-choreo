@@ -24,7 +24,7 @@ async function importLibrary(force) {
 if(!sessionStorage.getItem("beni.choreo.import.deferred"))await importLibrary(false);
 const notice=sessionStorage.getItem("beni.choreo.import.notice");
 if(notice){report(notice);sessionStorage.removeItem("beni.choreo.import.notice");}
-await import("./app.js?v=axis-library1");
+await import("./app.js?v=axis-library4");
 const trigger=document.getElementById("migrate-library");
 trigger.disabled=false;
 trigger.onclick=async event=>{

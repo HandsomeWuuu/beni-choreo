@@ -1,4 +1,4 @@
-import {bindChoreoLibrary,choreoLibraryView} from "./choreo-library.js?v=axis-library1";
+import {bindChoreoLibrary,choreoLibraryView} from "./choreo-library.js?v=axis-library4";
 import {musicStyle,movementStyle} from "./dance-style.js?v=1";
 import {trimPanel,bindTrim} from "./dance-trim.js?v=timeline1";
 import {accentAxis,compactTravel,jumpOnAccent,musicAmplitude,planDance,stageStyles} from "./dance-match.js?v=rhythm-lock1";
@@ -6,9 +6,9 @@ import {metricalAccents,posePeaks,detailPlan,mappedPhase,dynamicsEnvelope,amplit
 import {soundEntries,danceIntervals,fitSteps} from "./dance-intervals.js?v=rhythm-lock1";
 import {phraseSections} from "./dance-phrases.js?v=phrase1";
 import {analyzeWaveform,paintWave} from "./dance-waveform.js?v=detail1";
-import {axes, skills, signalFrame, loadBook, sampleCycle, groupTemplates, templateGroup} from "./motion-studio.js?v=axis-library1";
-import {availableSkills,composites} from "./dance-library.js?v=axis-library1";
-import {jumpCue,minimumJumpCycle,movementSignal} from "./dance-moves.js?v=axis-library1";
+import {axes, skills, signalFrame, loadBook, sampleCycle, groupTemplates, templateGroup} from "./motion-studio.js?v=axis-library4";
+import {actionCatalogGroups,availableSkills,composites,flipSkills} from "./dance-library.js?v=axis-library4";
+import {jumpCue,minimumJumpCycle,movementSignal} from "./dance-moves.js?v=axis-library4";
 import {analyze,songRecord,listSongs,cueMoves,croppedWav} from "./dance-audio.js?v=cutflow1";
 import {lyricTools,beatTools,preciseBeats,groupControls,castTools,bindCast} from "./dance-workshop.js?v=stagewide1";
 
@@ -203,13 +203,18 @@ export function createDanceEditor({card,esc,notice,getState,driveData,sendHold,b
     return `<div id="dance-editor"><p role="status">正在载入编舞…</p></div>`;
   }
   function stepMoveOptions(){
-    const groups=new Map([["基础动作",[]],["组合动作",[]],["固件动作",[]],["仅仿真",[]]]);
+    const groupForSkill=new Map(actionCatalogGroups().flatMap(group=>group.moves
+      .filter(([id,move])=>move.layers || flipSkills.includes(id))
+      .map(([id])=>[id,`${group.filter} · ${group.name}`])));
+    const groups=new Map([["基础动作",[]],...[...new Set(groupForSkill.values())].map(label=>[label,[]]),
+      ["其他同拍动作",[]],["固件动作",[]],["仅仿真",[]]]);
     for(const [id,move] of Object.entries(moves)){
-      const name=move.simulationOnly?"仅仿真":move.command?"固件动作":move.layers?"组合动作":"基础动作";
-      groups.get(name).push(`<option value="${id}"${move.archived?" hidden":""}>${esc(move.name)}</option>`);
+      const name=move.simulationOnly?"仅仿真":groupForSkill.get(id) ??
+        (move.command?"固件动作":move.layers?"其他同拍动作":"基础动作");
+      groups.get(name).push(`<option value="${esc(id)}"${move.archived?" hidden":""}>${esc(move.name)}</option>`);
     }
     return [...groups].filter(([,options])=>options.length).map(([label,options])=>
-      `<optgroup label="${label}">${options.join("")}</optgroup>`).join("");
+      `<optgroup label="${esc(label)}">${options.join("")}</optgroup>`).join("");
   }
   function stepEditor(){
     return `<aside data-stages="3" id="step-editor" class="step-editor card" aria-labelledby="step-editor-heading">

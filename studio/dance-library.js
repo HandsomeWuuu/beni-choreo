@@ -1,4 +1,5 @@
-import {basicSkills} from "./dance-moves.js?v=axis-library1";
+import {basicSkills} from "./dance-moves.js?v=axis-library4";
+import {multiAxisMoves} from "./multi-axis-moves.js?v=axis-library4";
 
 const storageKey="beni.dance.composites.v1";
 export const skills={...basicSkills};
@@ -58,6 +59,38 @@ const presets={
     {skill:"pan",gain:100,keys:[[0,0],[.23,-1],[.55,-.9],[.72,-.92],[.9,.17],[1,0]]},
     {skill:"tilt",gain:90,keys:[[0,0],[.14,0],[.39,-1],[.65,-.94],[.88,.12],[1,0]]},
   ]},
+  lookLeadTurn:{name:"先望再转",hint:"云台先看向左侧，底盘跟过去。视线先换右侧，带动底盘转回。",layers:[
+    {skill:"pan",gain:100,keys:[[0,0],[.18,-1],[.33,-.87],[.49,0],[.63,1],[.78,.89],[1,0]]},
+    {skill:"steer",gain:70,keys:[[0,0],[.17,0],[.29,-1],[.37,-.83],[.51,0],[.59,0],[.72,1],[.83,.83],[1,0]]},
+  ]},
+  bowTurn:{name:"点头转身",hint:"机身点头时向左转，抬头时向右回转，最后收回站姿。",layers:[
+    {skill:"nod",gain:100,keys:[[0,0],[.12,-.28],[.28,1],[.40,.92],[.55,0],[.72,-.78],[.83,-.65],[1,0]]},
+    {skill:"steer",gain:66,keys:[[0,0],[.17,0],[.30,-1],[.38,-.92],[.53,0],[.60,0],[.73,1],[.82,.89],[1,0]]},
+  ]},
+  leanTurn:{name:"压肩回旋",hint:"先压左肩带出左转，换边压右肩时底盘跟着转向。",layers:[
+    {skill:"tilt",gain:100,keys:[[0,0],[.16,-1],[.30,-.92],[.45,0],[.50,0],[.66,1],[.73,.90],[.87,0],[1,0]]},
+    {skill:"steer",gain:63,keys:[[0,0],[.18,0],[.29,-.82],[.36,-.70],[.48,0],[.62,0],[.76,.93],[.87,1],[1,0]]},
+  ]},
+  peekabooLift:{name:"蹲起探看",hint:"先藏低身子，云台探向左侧，机身弹起时看向右侧，停住再回中。",layers:[
+    {skill:"bounce",gain:100,keys:[[0,0],[.24,-.54],[.35,-.54],[.60,1],[.74,1],[1,0]]},
+    {skill:"pan",gain:86,keys:[[0,0],[.12,0],[.31,-1],[.43,-.82],[.63,1],[.78,.83],[1,0]]},
+  ]},
+  arcReturn:{name:"弧步折返",preserveTravel:true,hint:"向前沿左弧滑出，减速后沿同一条弧线退回，停在起点附近。",layers:[
+    {skill:"glide",gain:50,keys:[[0,0],[.15,.94],[.31,1],[.47,0],[.54,0],[.68,-.94],[.84,-1],[1,0]]},
+    {skill:"steer",gain:72,keys:[[0,0],[.15,-.90],[.31,-1],[.47,0],[.54,0],[.68,.90],[.84,1],[1,0]]},
+  ]},
+  bowBackstep:{name:"退步谢礼",preserveTravel:true,hint:"先后退半步，收住轮速时低头行礼，抬头后小步往前。",layers:[
+    {skill:"nod",gain:100,keys:[[0,0],[.24,0],[.44,1],[.59,.96],[.67,.65],[.82,-.25],[1,0]]},
+    {skill:"glide",gain:47,keys:[[0,0],[.03,0],[.15,-1],[.28,-.90],[.37,0],[.72,0],[.79,.51],[.90,.57],[1,0]]},
+  ]},
+  swayGlide:{name:"摆肩滑步",preserveTravel:true,hint:"左肩先下沉带出前滑，回到中位后压右肩，顺势后滑。",layers:[
+    {skill:"tilt",gain:100,keys:[[0,0],[.15,-1],[.21,-1],[.32,0],[.43,0],[.58,1],[.65,1],[.76,0],[1,0]]},
+    {skill:"glide",gain:52,keys:[[0,0],[.28,0],[.36,1],[.44,.91],[.52,0],[.71,0],[.81,-1],[.89,-.91],[.98,0],[1,0]]},
+  ]},
+  springShuttle:{name:"弹膝进退",preserveTravel:true,hint:"先沉膝蓄力，伸腿弹起带出前移，收低机身再退回。",layers:[
+    {skill:"bounce",gain:100,keys:[[0,0],[.18,-.66],[.25,-.66],[.44,1],[.56,.90],[.73,-.56],[.84,-.56],[1,0]]},
+    {skill:"glide",gain:50,keys:[[0,0],[.27,0],[.34,1],[.44,.84],[.51,0],[.72,0],[.81,-1],[.88,-.84],[.98,0],[1,0]]},
+  ]},
   penguinWaddle:{name:"小企鹅晃晃",hint:"左右换重心时机身先低后高，视线晚半拍跟过去。",layers:[
     {skill:"tilt",gain:100,keys:[[0,0],[.24,-1],[.33,-.92],[.64,1],[.74,.92],[1,0]]},
     {skill:"bounce",gain:75,keys:[[0,0],[.14,-.9],[.36,.64],[.52,-1],[.78,.64],[1,0]]},
@@ -71,13 +104,14 @@ const presets={
     {skill:"pan",gain:90,keys:[[0,0],[.13,-1],[.18,-.9],[.26,0],[.80,0],[.90,.85],[1,0]]},
     {skill:"bounce",gain:50,keys:[[0,0],[.16,-1],[.20,-.9],[.26,0],[1,0]]},
   ]},
+  ...multiAxisMoves,
   frogPrepLeft:sidePrep(-1),frogPrepRight:sidePrep(1),
   frogPoseLeft:sidePose(-1),frogPoseRight:sidePose(1),
 };
-function register(id,{name,layers,hint,pitchSpan,jumpPhase,archived=false}){
+function register(id,{name,layers,hint,pitchSpan,jumpPhase,preserveTravel=false,archived=false}){
   const mix={};
   for(const layer of layers)Object.assign(mix,basicSkills[layer.skill].mix);
-  skills[id]={name,layers,mix,pitchSpan,jumpPhase,archived,hint:hint || layers.map(l=>basicSkills[l.skill].name).join(" ＋ ")};
+  skills[id]={name,layers,mix,pitchSpan,jumpPhase,preserveTravel,archived,hint:hint || layers.map(l=>basicSkills[l.skill].name).join(" ＋ ")};
 }
 function valid(move){
   return typeof move?.name==="string" && move.name.trim() && move.name.length<=60 &&
@@ -94,13 +128,36 @@ try{for(const [id,m] of Object.entries(readSaved()))register(id,m);}catch{/* Pre
 
 export const availableSkills=current=>Object.entries(skills).filter(([id,move])=>!move.archived || id===current);
 export const composites=()=>availableSkills().filter(([,move])=>move.layers);
+export const flipSkills=["flipFront","flipBack","flipLeft","flipRight"];
 
-export function actionCatalogGroups(){
+export const actionAxes={gimbal:"云台偏航",turn:"机身偏航",pitch:"俯仰",roll:"横滚",height:"升降",forward:"前后"};
+export const axisFilters=["双轴","三轴","多轴"];
+export const actionFamilies=["单轴","移步转身",...axisFilters,"起跳"];
+const axisOrder=Object.keys(actionAxes);
+const axisSets=axisOrder.reduce((sets,axis)=>sets.concat(sets.map(set=>[...set,axis])),[[]])
+  .filter(set=>set.length>=2).sort((a,b)=>a.length-b.length);
+
+export function actionCombinationGroups(){
+  const movesByAxes=new Map();
+  for(const entry of composites()){
+    const move=entry[1];
+    if(move.jumpPhase)continue;
+    const axes=axisOrder.filter(axis=>move.mix[axis]);
+    const key=axes.join("+");
+    if(!movesByAxes.has(key))movesByAxes.set(key,[]);
+    movesByAxes.get(key).push(entry);
+  }
+  return axisSets.map(axes=>{
+    const filter=axisFilters[Math.min(axes.length,4)-2];
+    return {filter,axes,name:axes.map(axis=>actionAxes[axis]).join(" + "),moves:movesByAxes.get(axes.join("+")) ?? []};
+  });
+}
+
+export function actionCatalogGroups(combinations=actionCombinationGroups()){
   const byId=ids=>ids.map(id=>[id,skills[id]]);
   const all=composites();
-  const combined=all.filter(([,move])=>!move.jumpPhase);
-  const byAxes=count=>combined.filter(([,move])=>count===Object.keys(move.mix).length);
-  const single=(axis,ids)=>[...byId(ids),...byAxes(1).filter(([,move])=>Object.hasOwn(move.mix,axis))];
+  const singles=all.filter(([,move])=>!move.jumpPhase && Object.keys(move.mix).length===1);
+  const single=(axis,ids)=>[...byId(ids),...singles.filter(([,move])=>Object.hasOwn(move.mix,axis))];
   return [
     {filter:"单轴",name:"云台偏航 · Yaw",moves:single("gimbal",["pan","lookLeft","lookRight"])},
     {filter:"单轴",name:"机身偏航 · Yaw",moves:single("turn",["steer"])},
@@ -108,9 +165,8 @@ export function actionCatalogGroups(){
     {filter:"单轴",name:"左右压腿 · Roll",moves:single("roll",["tilt","pressLeft","pressRight"])},
     {filter:"单轴",name:"机身升降",moves:single("height",["bodyUp","bodyDown","bounce"])},
     {filter:"移步转身",name:"移步转身",moves:single("forward",["advance","retreat","glide","stageLeft","stageRight","pivot","wheelPivotLeft","wheelPivotRight"])},
-    {filter:"双轴",name:"双轴组合",moves:byAxes(2)},
-    {filter:"三轴",name:"三轴组合",moves:byAxes(3)},
-    {filter:"多轴",name:"四轴及以上",moves:combined.filter(([,move])=>Object.keys(move.mix).length>=4)},
+    ...combinations,
     {filter:"起跳",name:"跳跃与姿态",moves:[...byId(["jump"]),...all.filter(([,move])=>move.jumpPhase)]},
+    {filter:"起跳",name:"方向空翻 · 分镜示意",moves:byId(flipSkills)},
   ].filter(group=>group.moves.length);
 }

@@ -1,8 +1,8 @@
-import {createGroupTest} from "./group-test.js?v=axis-library1";
+import {createGroupTest} from "./group-test.js?v=axis-library4";
 import {createFoundationStage} from "./foundation-stage.js?v=sidestep2";
-import {basicSkills} from "./dance-moves.js?v=axis-library1";
-import {createDanceEditor} from "./dance-editor.js?v=axis-library1";
-import {createMotionStudio,axes} from "./motion-studio.js?v=axis-library1";
+import {basicSkills} from "./dance-moves.js?v=axis-library4";
+import {createDanceEditor} from "./dance-editor.js?v=axis-library4";
+import {createMotionStudio,axes} from "./motion-studio.js?v=axis-library4";
 import {createDriveInput} from "./drive-input.js?v=choreo1";
 
 const $ = (id) => document.getElementById(id);

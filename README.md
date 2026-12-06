@@ -2,7 +2,7 @@
 
 Beni Choreo 是在 Mac 上运行的 BENI 机器人编舞工具。打开「动作练习」可以按运动轴筛选动作、调节节奏和试跳，再选一段音乐，标出乐句和重音，把动作放进时间线。连上 BENI 后，同一份舞谱可以交给真机排练。本地自动配舞、手动编辑和 MuJoCo 仿真都可以独立于 AI 使用。
 
-[项目介绍视频](docs/videos/project-intro.mp4) · [查看 46 个动作的分组演示](#动作演示)
+[项目介绍视频](docs/videos/project-intro.mp4) · [查看 94 个动作的分组演示](#动作演示)
 
 ![《最炫民族风》编舞界面，上方是 MuJoCo 舞台，下方是音轨和舞步，右侧可以修改选中动作及强度](docs/choreo-timeline.png)
 
@@ -20,9 +20,9 @@ uv run --script choreo.py --open
 
 ## 动作演示
 
-46 个内置动作，六组视频共 57 秒。相近的动作同步并排播放，比如抬头和低头同屏，升高、降低和机身起伏同屏。每个画面标出动作名，下方显示同步拍格。连续动作使用 96 BPM、每轮 4 拍、100% 强度。
+94 个内置动作，六组视频共 1 分 39 秒。相近动作按同一节拍并排播放，每格标有动作名。连续动作使用 96 BPM、每轮 4 拍、100% 强度。原地跳与组合跳使用 MuJoCo，前后左右空翻标为分镜示意。
 
-[单轴 14 个](#单轴) · [移步转身 8 个](#移步转身) · [双轴 13 个](#双轴) · [三轴 4 个](#三轴) · [多轴 4 个](#多轴) · [起跳 3 个](#起跳)
+[单轴 14 个](#单轴) · [移步转身 8 个](#移步转身) · [双轴 21 个](#双轴) · [三轴 20 个](#三轴) · [多轴 24 个](#多轴) · [起跳 7 个](#起跳)
 
 ### 单轴
 
@@ -63,60 +63,73 @@ https://github.com/user-attachments/assets/18f380bb-5cba-41b4-9f67-2575d5041d67
 
 ### 双轴
 
-https://github.com/user-attachments/assets/12109149-d056-45d6-8605-9f35262e0006
+https://github.com/user-attachments/assets/a9082476-2262-40e5-8ed2-ef13eb2e24f2
 
-[下载 MP4](docs/videos/actions-two-axis.mp4) · 13 个动作 · 15 秒
+[下载 MP4](docs/videos/actions-two-axis.mp4) · 21 个动作 · 21 秒
 
 <details>
 <summary>查看动作与时间</summary>
 
 | 开始时间 | 同屏动作 |
 | --- | --- |
-| 0:00 | 双拍弹肩、双点摇肩、弹膝扭步 |
-| 0:03 | 抬头望月、侧肩张望、歪头探看 |
-| 0:06 | 退步回眸、往返扫视 |
+| 0:00 | 先望再转、摇头晃脑、抬头望月 |
+| 0:03 | 侧肩张望、歪头探看、压肩回旋 |
+| 0:06 | 双拍弹肩、双点摇肩、弹膝扭步 |
 | 0:09 | 捧腹大笑 · 仰头、捧腹大笑 · 低头、捧腹仰笑 |
-| 0:12 | 摇头晃脑、蹲蹲点头 |
+| 0:12 | 蹲蹲点头、蹲起探看、点头转身 |
+| 0:15 | 退步回眸、往返扫视、弧步折返 |
+| 0:18 | 退步谢礼、摆肩滑步、弹膝进退 |
 
 </details>
 
 ### 三轴
 
-https://github.com/user-attachments/assets/5e068e3b-f41b-4e26-bc2f-47a362834581
+https://github.com/user-attachments/assets/530b9d21-6318-43d3-b8e0-f6abd7d7d065
 
-[下载 MP4](docs/videos/actions-three-axis.mp4) · 4 个动作 · 6 秒
+[下载 MP4](docs/videos/actions-three-axis.mp4) · 20 个动作 · 21 秒
 
 <details>
 <summary>查看动作与时间</summary>
 
 | 开始时间 | 同屏动作 |
 | --- | --- |
-| 0:00 | 齐舞摆肩、弧步侧望 |
-| 0:03 | 侧压鞠躬、小企鹅晃晃 |
+| 0:00 | 回眸点礼、抬身回望、齐舞摆肩 |
+| 0:03 | 斜肩耳语、小熊探窗、小企鹅晃晃 |
+| 0:06 | 旋肩点拍、起伏转礼、弹膝摆旋 |
+| 0:09 | 弧步侧望、压肩画弧、弹膝弧步 |
+| 0:12 | 滑步问候、歪头溜步、高低滑望 |
+| 0:15 | 侧压鞠躬、弧步鞠躬、鞠躬退场 |
+| 0:18 | 燕式滑步、弹肩滑步 |
 
 </details>
 
 ### 多轴
 
-https://github.com/user-attachments/assets/65ae09f6-6496-461b-a516-9769c5db12e6
+https://github.com/user-attachments/assets/fbb2f4ed-b7ca-4c4d-9b46-6901ff4004ab
 
-[下载 MP4](docs/videos/actions-multi-axis.mp4) · 4 个动作 · 6 秒
+[下载 MP4](docs/videos/actions-multi-axis.mp4) · 24 个动作 · 24 秒
 
 <details>
 <summary>查看动作与时间</summary>
 
 | 开始时间 | 同屏动作 |
 | --- | --- |
-| 0:00 | 左探蓄力、右探蓄力 |
-| 0:03 | 左侧亮掌、右侧亮掌 |
+| 0:00 | 左探蓄力、右探蓄力、害羞天鹅 |
+| 0:03 | 左侧亮掌、右侧亮掌、转身谢幕 |
+| 0:06 | 弧步迎宾、侧探弧舞、抬身绕看 |
+| 0:09 | 斜肩迎客、藏身探步、企鹅滑步 |
+| 0:12 | 抬冠回旋、转角斜鞠躬、起伏行礼弧步 |
+| 0:15 | 弹肩回弧、天鹅回弹步 |
+| 0:18 | 舞台旋礼、侧肩聚光步、回望起伏弧 |
+| 0:21 | 弹肩回眸步、害羞迎宾步、飞燕回旋步、六轴谢幕步 |
 
 </details>
 
 ### 起跳
 
-https://github.com/user-attachments/assets/a4388b21-9557-40bb-8d38-cde007e9a0b7
+https://github.com/user-attachments/assets/4c6dd2ff-9d90-4bab-8afc-87dfd05bca7e
 
-[下载 MP4](docs/videos/actions-jumps.mp4) · 3 个动作 · 3 秒
+[下载 MP4](docs/videos/actions-jumps.mp4) · 7 个动作 · 6 秒
 
 <details>
 <summary>查看动作与时间</summary>
@@ -124,6 +137,7 @@ https://github.com/user-attachments/assets/a4388b21-9557-40bb-8d38-cde007e9a0b7
 | 开始时间 | 同屏动作 |
 | --- | --- |
 | 0:00 | 起跳、蹲跳点头、探头小跳 |
+| 0:03 | 前空翻、后空翻、左空翻、右空翻（分镜示意） |
 
 </details>
 
