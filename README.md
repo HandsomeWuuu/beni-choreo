@@ -20,137 +20,110 @@ uv run --script choreo.py --open
 
 ## 动作演示
 
-46 个内置动作按「动作练习」页的分类和顺序录制。每段画面标有动作名称和对应轴，连续动作统一用 96 BPM、每轮 4 拍、100% 强度演示。节拍音和画面下方的拍格同步。
+46 个内置动作，六组视频共 57 秒。相近的动作同步并排播放，比如抬头和低头同屏，升高、降低和机身起伏同屏。每个画面标出动作名，下方显示同步拍格。连续动作使用 96 BPM、每轮 4 拍、100% 强度。
 
 [单轴 14 个](#单轴) · [移步转身 8 个](#移步转身) · [双轴 13 个](#双轴) · [三轴 4 个](#三轴) · [多轴 4 个](#多轴) · [起跳 3 个](#起跳)
 
 ### 单轴
 
-https://github.com/user-attachments/assets/1f30ac87-4741-49cd-a524-a6d2348c0488
+https://github.com/user-attachments/assets/c6daf1e9-ad0a-4ba6-aba7-3f0ea1fda839
 
-[下载 MP4](docs/videos/actions-single-axis.mp4) · 14 个动作 · 0:49
+[下载 MP4](docs/videos/actions-single-axis.mp4) · 14 个动作 · 18 秒
 
 <details>
-<summary>查看动作名称与时间</summary>
+<summary>查看动作与时间</summary>
 
-| 开始时间 | 动作 | 运动轴 |
-| --- | --- | --- |
-| 0:00 | 云台摇摆 | 云台偏航 · Yaw |
-| 0:03.5 | 向左看 | 云台偏航 · Yaw |
-| 0:07 | 向右看 | 云台偏航 · Yaw |
-| 0:10.5 | 原地左右转 | 机身偏航 · Yaw |
-| 0:14 | 俯仰变换 | 机身俯仰 · Pitch |
-| 0:17.5 | 抬头 | 机身俯仰 · Pitch |
-| 0:21 | 低头 | 机身俯仰 · Pitch |
-| 0:24.5 | 点头致意 | 机身俯仰 · Pitch |
-| 0:28 | 左右横滚 | 左右压腿 · Roll |
-| 0:31.5 | 左侧压腿 | 左右压腿 · Roll |
-| 0:35 | 右侧压腿 | 左右压腿 · Roll |
-| 0:38.5 | 升高机身 | 机身升降 |
-| 0:42 | 降低机身 | 机身升降 |
-| 0:45.5 | 机身起伏 | 机身升降 |
+| 开始时间 | 同屏动作 |
+| --- | --- |
+| 0:00 | 云台摇摆、向左看、向右看 |
+| 0:03 | 原地左右转 |
+| 0:06 | 抬头、低头 |
+| 0:09 | 俯仰变换、点头致意 |
+| 0:12 | 左右横滚、左侧压腿、右侧压腿 |
+| 0:15 | 升高机身、降低机身、机身起伏 |
 
 </details>
 
 ### 移步转身
 
-https://github.com/user-attachments/assets/8d7b5550-32d0-4837-8730-42a5b580d58e
+https://github.com/user-attachments/assets/18f380bb-5cba-41b4-9f67-2575d5041d67
 
-[下载 MP4](docs/videos/actions-travel-turns.mp4) · 8 个动作 · 0:28
+[下载 MP4](docs/videos/actions-travel-turns.mp4) · 8 个动作 · 9 秒
 
 <details>
-<summary>查看动作名称与时间</summary>
+<summary>查看动作与时间</summary>
 
-| 开始时间 | 动作 | 说明 |
-| --- | --- | --- |
-| 0:00 | 前进 |  |
-| 0:03.5 | 后退 |  |
-| 0:07 | 前后移动 |  |
-| 0:10.5 | 云台朝前 · 左移 | 仅仿真 |
-| 0:14 | 云台朝前 · 右移 | 仅仿真 |
-| 0:17.5 | 原地掉头 |  |
-| 0:21 | 绕左轮转身 |  |
-| 0:24.5 | 绕右轮转身 |  |
+| 开始时间 | 同屏动作 |
+| --- | --- |
+| 0:00 | 前进、后退、前后移动 |
+| 0:03 | 云台朝前 · 左移、云台朝前 · 右移（仅仿真） |
+| 0:06 | 原地掉头、绕左轮转身、绕右轮转身 |
 
 </details>
 
 ### 双轴
 
-https://github.com/user-attachments/assets/6105289f-4abc-4cb8-afda-788ce288a585
+https://github.com/user-attachments/assets/12109149-d056-45d6-8605-9f35262e0006
 
-[下载 MP4](docs/videos/actions-two-axis.mp4) · 13 个动作 · 0:45.5
+[下载 MP4](docs/videos/actions-two-axis.mp4) · 13 个动作 · 15 秒
 
 <details>
-<summary>查看动作名称与时间</summary>
+<summary>查看动作与时间</summary>
 
-| 开始时间 | 动作 |
+| 开始时间 | 同屏动作 |
 | --- | --- |
-| 0:00 | 双拍弹肩 |
-| 0:03.5 | 双点摇肩 |
-| 0:07 | 抬头望月 |
-| 0:10.5 | 侧肩张望 |
-| 0:14 | 弹膝扭步 |
-| 0:17.5 | 退步回眸 |
-| 0:21 | 往返扫视 |
-| 0:24.5 | 捧腹大笑 · 仰头 |
-| 0:28 | 捧腹大笑 · 低头 |
-| 0:31.5 | 捧腹仰笑 |
-| 0:35 | 摇头晃脑 |
-| 0:38.5 | 蹲蹲点头 |
-| 0:42 | 歪头探看 |
+| 0:00 | 双拍弹肩、双点摇肩、弹膝扭步 |
+| 0:03 | 抬头望月、侧肩张望、歪头探看 |
+| 0:06 | 退步回眸、往返扫视 |
+| 0:09 | 捧腹大笑 · 仰头、捧腹大笑 · 低头、捧腹仰笑 |
+| 0:12 | 摇头晃脑、蹲蹲点头 |
 
 </details>
 
 ### 三轴
 
-https://github.com/user-attachments/assets/4eba3833-4a60-45bf-9b91-b84a3d7d2808
+https://github.com/user-attachments/assets/5e068e3b-f41b-4e26-bc2f-47a362834581
 
-[下载 MP4](docs/videos/actions-three-axis.mp4) · 4 个动作 · 0:14
+[下载 MP4](docs/videos/actions-three-axis.mp4) · 4 个动作 · 6 秒
 
 <details>
-<summary>查看动作名称与时间</summary>
+<summary>查看动作与时间</summary>
 
-| 开始时间 | 动作 |
+| 开始时间 | 同屏动作 |
 | --- | --- |
-| 0:00 | 齐舞摆肩 |
-| 0:03.5 | 侧压鞠躬 |
-| 0:07 | 弧步侧望 |
-| 0:10.5 | 小企鹅晃晃 |
+| 0:00 | 齐舞摆肩、弧步侧望 |
+| 0:03 | 侧压鞠躬、小企鹅晃晃 |
 
 </details>
 
 ### 多轴
 
-https://github.com/user-attachments/assets/3f7872d8-1c51-4b7a-8563-b0ed279951eb
+https://github.com/user-attachments/assets/65ae09f6-6496-461b-a516-9769c5db12e6
 
-[下载 MP4](docs/videos/actions-multi-axis.mp4) · 4 个动作 · 0:14
+[下载 MP4](docs/videos/actions-multi-axis.mp4) · 4 个动作 · 6 秒
 
 <details>
-<summary>查看动作名称与时间</summary>
+<summary>查看动作与时间</summary>
 
-| 开始时间 | 动作 |
+| 开始时间 | 同屏动作 |
 | --- | --- |
-| 0:00 | 左探蓄力 |
-| 0:03.5 | 右探蓄力 |
-| 0:07 | 左侧亮掌 |
-| 0:10.5 | 右侧亮掌 |
+| 0:00 | 左探蓄力、右探蓄力 |
+| 0:03 | 左侧亮掌、右侧亮掌 |
 
 </details>
 
 ### 起跳
 
-https://github.com/user-attachments/assets/9dac51e6-645a-4af1-9d97-2ad79921918a
+https://github.com/user-attachments/assets/a4388b21-9557-40bb-8d38-cde007e9a0b7
 
-[下载 MP4](docs/videos/actions-jumps.mp4) · 3 个动作 · 0:10.5
+[下载 MP4](docs/videos/actions-jumps.mp4) · 3 个动作 · 3 秒
 
 <details>
-<summary>查看动作名称与时间</summary>
+<summary>查看动作与时间</summary>
 
-| 开始时间 | 动作 |
+| 开始时间 | 同屏动作 |
 | --- | --- |
-| 0:00 | 起跳 |
-| 0:03.5 | 蹲跳点头 |
-| 0:07 | 探头小跳 |
+| 0:00 | 起跳、蹲跳点头、探头小跳 |
 
 </details>
 
