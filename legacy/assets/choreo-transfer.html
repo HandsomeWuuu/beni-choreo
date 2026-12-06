@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>Beni Choreo 作品迁移</title>
+<body>在 Beni Choreo 中打开「迁入旧作品」即可复制此浏览器保存的作品。
+<script type="module">
+const studio = "http://127.0.0.1:8770";
+const keys = new Set(["beni.dance.activeSong", "beni.dance.composites.v1", "beni.motion.groups.v1",
+  "beni.rehearsal.amplitude.v1", "beni.dance.zuixuan.edits.v1", "beni.dance.zuixuan.edits.v1.project"]);
+const allowed = key => keys.has(key) || /^beni\.dance\.song\.[\w.-]+$/.test(key);
+function result(request) {
+  return new Promise((resolve,reject)=>{
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+  });
+}
+window.addEventListener("message", async event=>{
+  if(window.parent===window || event.origin!==studio || event.source!==window.parent ||
+     event.data!=="beni-choreo.read.v1" || !event.ports[0])return;
+  const port=event.ports[0];
+  let db;
+  const fail=error=>{port.postMessage({error:error.message});db?.close();port.close();};
+  try{
+    const settings=Object.keys(localStorage).filter(allowed).map(key=>[key,localStorage.getItem(key)]);
+    const request=indexedDB.open("beni.dance.music.v1",1);
+    request.onupgradeneeded=()=>request.result.createObjectStore("songs");
+    db=await result(request);
+    const ids=await result(db.transaction("songs").objectStore("songs").getAllKeys());
+    const known=new Set(ids);
+    port.onmessage=async ({data})=>{
+      try{
+        if(!known.has(data.id))return;
+        const record=await result(db.transaction("songs").objectStore("songs").get(data.id));
+        if(!record?.file)throw Error("原曲音频读取失败");
+        const {file,...fields}=record;
+        const audio=await file.arrayBuffer();
+        port.postMessage({id:data.id,fields,audio,name:file.name,type:file.type,lastModified:file.lastModified},[audio]);
+      }catch(error){fail(error);}
+    };
+    port.postMessage({version:1,settings,ids});
+  }catch(error){fail(error);}
+});
+if(window.parent!==window)window.parent.postMessage("beni-choreo.source.v1",studio);
+</script></body></html>

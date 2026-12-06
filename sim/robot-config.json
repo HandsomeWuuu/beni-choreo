@@ -1,0 +1,71 @@
+{
+  "name": "BENI",
+  "physicsDt": 0.002,
+  "decimation": 5,
+  "commandDelaySteps": 2,
+  "kneeDampingScale": 1.2,
+  "jumpSupported": true,
+  "motors": {
+    "L1": {
+      "stiffness": 0.5,
+      "damping": 0.02,
+      "effort_limit": 1.375,
+      "armature": 0.0001625,
+      "frictionloss": 0.02
+    },
+    "R1": {
+      "stiffness": 0.5,
+      "damping": 0.02,
+      "effort_limit": 1.375,
+      "armature": 0.0001625,
+      "frictionloss": 0.02
+    },
+    "L2": {
+      "stiffness": 0.5,
+      "damping": 0.02,
+      "effort_limit": 3.6,
+      "simulation_effort_limit": 4.6,
+      "spring_scale": 1.0,
+      "armature": 0.0005375,
+      "frictionloss": 0.02
+    },
+    "R2": {
+      "stiffness": 0.5,
+      "damping": 0.02,
+      "effort_limit": 3.6,
+      "simulation_effort_limit": 4.6,
+      "spring_scale": 1.0,
+      "armature": 0.0005375,
+      "frictionloss": 0.02
+    },
+    "LW": {
+      "stiffness": 0.0,
+      "damping": 0.004,
+      "effort_limit": 0.6,
+      "armature": 0.0,
+      "frictionloss": 0.005
+    },
+    "RW": {
+      "stiffness": 0.0,
+      "damping": 0.004,
+      "effort_limit": 0.6,
+      "armature": 0.0,
+      "frictionloss": 0.005
+    },
+    "head_yaw_joint": {
+      "stiffness": 3.0,
+      "damping": 0.05,
+      "effort_limit": 0.1,
+      "armature": 0.0,
+      "frictionloss": 0.0
+    },
+    "head_roll_joint": {
+      "stiffness": 2.0,
+      "damping": 0.0,
+      "effort_limit": 1.0,
+      "armature": 0.0,
+      "frictionloss": 0.0
+    }
+  },
+  "policySha256": "7b13d7934a2abd1a8adc41aa0377571194f8595e5d311ae40845d3f85a79b014"
+}

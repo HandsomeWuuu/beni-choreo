@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN" class="choreo-shell">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Beni Choreo · Beni 编舞台</title>
+  <link rel="stylesheet" href="/assets/panel.css?v=prairie1-rhythm-lock1-step-edit3">
+  <link rel="stylesheet" href="/assets/choreo.css?v=choreo2">
+  <script type="importmap">{"imports":{"three":"/sim/three.module.js"}}</script>
+  <script type="module" src="/assets/start.js"></script>
+</head>
+<body>
+  <aside class="rail">
+    <a class="brand" href="#dance" aria-label="Beni Choreo 首页">
+      <span class="mark" aria-hidden="true"><i></i><i></i></span><span>Beni Choreo <small>Beni 编舞台</small></span>
+    </a>
+    <nav aria-label="Beni Choreo 导航">
+      <button type="button" data-choreo-step="1" aria-pressed="false">裁剪</button>
+      <button type="button" data-choreo-step="2" aria-pressed="false">踩点</button>
+      <button type="button" data-choreo-step="3" aria-pressed="false">编舞</button>
+      <button id="choreo-open-library" type="button">动作库</button>
+    </nav>
+    <button class="rail-connection" id="open-connection" type="button">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span><strong>设备连接</strong><small id="link-state">等待连接</small></span>
+      <span class="rail-arrow" aria-hidden="true">›</span>
+    </button>
+  </aside>
+  <main>
+    <header class="top">
+      <div><h1 id="page-title">编舞工作台</h1></div>
+      <div class="top-actions">
+        <details class="project-menu"><summary>作品管理</summary><div>
+          <button id="save-library" type="button" disabled>保存作品包到项目</button>
+          <button id="migrate-library" type="button" disabled>迁入旧作品</button>
+        </div></details>
+        <button id="pause" class="danger" type="button">暂停运动</button>
+      </div>
+    </header>
+    <div id="migration-status" role="status" hidden></div>
+    <div id="workspace" tabindex="-1"></div>
+  </main>
+  <dialog id="connection-dialog" aria-labelledby="connection-title">
+    <header class="dialog-head">
+      <h2 id="connection-title">连接与排练控制</h2>
+      <form method="dialog"><button class="icon-button" aria-label="关闭设备连接" type="submit">×</button></form>
+    </header>
+    <form class="connection" id="connect-form">
+      <p id="link-detail" role="status">等待连接</p>
+      <label class="ip-label" for="ip">机器人 IP</label>
+      <input id="ip" placeholder="输入 BENI 的局域网 IPv4 地址" autocomplete="off" spellcheck="false">
+      <button id="connect-device" type="submit" class="primary">连接真机</button>
+      <p id="connect-result" role="status" hidden></p>
+      <details id="pairing-options"><summary>配对凭据</summary>
+        <p>JSON 来自 Mondo App，用于 SDK 身份校验。本次控制台服务运行期间可以复用。</p>
+        <button id="pick-credentials" type="button">选择凭据 JSON 并连接</button>
+        <input type="file" id="credentials" accept=".json,application/json" hidden>
+      </details>
+      <div class="connection-actions"><button id="probe" type="button">检查端口</button><button id="disconnect" type="button">断开会话</button></div>
+    </form>
+    <section id="choreo-device-controls" aria-labelledby="choreo-control-heading">
+      <div class="choreo-device-head"><h3 id="choreo-control-heading">排练控制</h3><output id="choreo-device-status" role="status"></output></div>
+      <div class="choreo-device-buttons">
+        <button type="button" data-choreo-motion="unlock" class="primary">起身</button>
+        <button type="button" data-choreo-motion="lock">收纳</button>
+        <button type="button" data-choreo-motion="resume">恢复</button>
+        <button type="button" data-choreo-motion="jump">原地跳</button>
+        <button type="button" data-choreo-motion="pause" class="danger">暂停运动</button>
+      </div>
+      <div class="choreo-device-drive" id="choreo-drive-input">
+        <button type="button" class="drive-stick" data-drive-stick aria-label="低速挪位摇杆">
+          <span class="stick-mark stick-up" aria-hidden="true">↑</span><span class="stick-mark stick-down" aria-hidden="true">↓</span>
+          <span class="stick-mark stick-left" aria-hidden="true">←</span><span class="stick-mark stick-right" aria-hidden="true">→</span>
+          <span class="stick-thumb" data-stick-thumb aria-hidden="true"></span></button>
+        <div><strong>低速挪位</strong><p class="section-note">拖动摇杆，松手回中。</p>
+          <button type="button" id="choreo-neutral">按住归正姿态</button><output data-input-status></output>
+        </div>
+      </div>
+    </section>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

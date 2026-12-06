@@ -1,0 +1,110 @@
+#choreo-entry {
+  display:flex;align-items:center;justify-content:space-between;gap:7px;
+  padding:8px 10px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:12px;
+}
+#choreo-entry:hover {color:var(--text)}
+.stage-head-tools {display:flex;align-items:center;gap:7px}
+
+.choreo-shell body {display:block}
+.choreo-shell body:has(#dance-editor) {
+  --bg:#11151b;--rail:#191f27;--panel:#1c232d;--panel-lift:#252f3b;
+  --line:#34404f;--text:#f2f5f9;--muted:#aebbc9;--accent:#9eddf1;
+}
+.choreo-shell .rail {
+  position:sticky;top:0;z-index:20;min-height:62px;height:auto;overflow:visible;
+  display:flex;flex-direction:row;align-items:center;gap:clamp(10px,3vw,34px);
+  padding:8px clamp(12px,2.5vw,32px);border-right:0;border-bottom:1px solid var(--line);
+  background:#191f27;
+}
+.choreo-shell .brand {
+  gap:9px;margin:0;letter-spacing:-.035em;font-size:clamp(17px,2.05vw,25px);white-space:nowrap;
+}
+.choreo-shell .brand small {font-size:10px;letter-spacing:.16em;margin-top:4px}
+.choreo-shell .mark {width:36px;height:36px;flex-basis:36px;box-shadow:none;background:#9eddf1}
+.choreo-shell .mark i {background:#1b3042}
+.choreo-shell nav {display:flex;align-items:center;gap:4px}
+.choreo-shell nav button {min-height:34px;padding:5px 12px;width:auto;white-space:nowrap}
+.choreo-shell nav button[aria-pressed=true] {background:#273b49;border-color:#3c5668;color:#c6effb}
+.choreo-shell .rail-connection {
+  min-height:39px;width:auto;margin:0 0 0 auto;padding:5px 9px;background:#202a34;
+  border-color:#3c4a59;gap:7px;white-space:nowrap;
+}
+.choreo-shell .rail-arrow {margin-left:4px}
+.choreo-shell main {max-width:1760px;padding-top:12px;padding-bottom:25px}
+.choreo-shell .top {margin-bottom:12px}
+.choreo-shell .top h1 {font-size:clamp(19px,2vw,26px)}
+.choreo-shell .top p {display:none}
+.choreo-shell .top-actions button {padding:5px 9px;min-height:32px}
+.choreo-shell .top-actions #mode-badge {display:none}
+.choreo-shell #dance-editor .studio-library {column-gap:10px}
+.choreo-shell #dance-editor,.choreo-shell #dance-editor .rehearsal-workspace {scroll-margin-top:72px}
+.choreo-shell #dance-editor .edit-steps {display:none}
+.choreo-shell #dance-editor[data-stage="3"] .rehearsal-workspace {
+  height:calc(100dvh - 78px);grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+}
+.choreo-shell #dance-editor [data-step][aria-pressed=true] {border-color:#568095;background:#263b4a;color:#d4f2fb}
+.choreo-shell #dance-editor .rehearsal-workspace:fullscreen {height:100%;scroll-margin-top:0}
+.choreo-shell .stage-head-tools button {min-height:31px;padding:4px 9px}
+.choreo-shell #stage-library-open {border-color:#496478;color:#c2ebf8;background:#263a49}
+.choreo-shell .cut-timeline .card-head,.choreo-shell .studio-preview-head {min-height:44px}
+
+#choreo-library {
+  margin:0 0 0 auto;inset:0 0 0 auto;width:min(575px,100vw);max-width:none;height:100dvh;max-height:100dvh;
+  border-radius:0;border-width:0 0 0 1px;padding:0;background:#19212a;color:var(--text);
+}
+#choreo-library[open] {display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+#choreo-library .dialog-head {padding:14px 17px}
+#choreo-library .dialog-head h2 {font-size:19px}
+.choreo-library-tools {display:grid;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.choreo-library-tools input {width:100%}
+.choreo-categories {display:flex;flex-wrap:wrap;gap:5px}
+.choreo-categories button {min-height:32px;padding:4px 8px;font-size:12px}
+.choreo-categories button[aria-pressed=true] {background:#254354;border-color:#5e8ba2;color:#d9f6ff}
+.choreo-library-list {display:grid;align-content:start;gap:6px;padding:12px 16px;overflow:auto}
+.choreo-library-item {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 9px;
+  border:1px solid var(--line);border-radius:8px;background:#202a35;padding:9px 10px;min-width:0;
+}
+.choreo-library-item strong {font-size:14px}
+.choreo-library-item p {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px;margin:2px 0 0}
+.choreo-action-mode {font-size:10px;margin-left:6px;color:#ddc9a8}
+.choreo-item-actions {display:flex;align-items:center;gap:6px}
+.choreo-item-actions small,.choreo-library-empty {font-size:12px;color:var(--muted)}
+.choreo-item-actions button {min-height:30px;white-space:nowrap;padding:4px 7px;font-size:12px}
+.choreo-library-footer {display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:11px 16px;border-top:1px solid var(--line)}
+.choreo-library-footer a {font-size:12px;color:#bfe8fa}
+.choreo-library-footer a:hover {text-decoration:underline}
+
+#choreo-device-controls {padding:12px 16px 16px;border-top:1px solid var(--line)}
+.choreo-device-head {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:5px 10px}
+#choreo-device-status {font-size:12px;color:var(--muted)}
+.choreo-device-buttons {display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.choreo-device-buttons button,#choreo-neutral {min-height:32px;padding:4px 8px;font-size:12px}
+.choreo-device-drive {display:flex;align-items:center;gap:14px}
+.choreo-device-drive .drive-stick {width:90px;height:90px;flex:0 0 90px}
+.choreo-device-drive p {margin:4px 0 6px}
+.choreo-device-drive output {display:block;font-size:11px;color:var(--muted);margin-top:4px}
+@media(max-width:650px) {
+  #choreo-entry:not([hidden]) {grid-column:1/-1}
+  .choreo-shell .rail {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 7px;min-height:90px}
+  .choreo-shell nav {grid-column:1/-1;grid-row:2}
+  .choreo-shell .rail-connection {grid-column:2;grid-row:1}
+  .choreo-shell .mark {width:26px;height:26px;flex-basis:26px;border-radius:8px}
+  .choreo-shell .mark i {width:4px;height:9px}
+  .choreo-shell nav button {padding:4px 6px;font-size:12px}
+  .choreo-shell .brand {gap:5px}
+  .choreo-shell .brand small {font-size:9px}
+  .choreo-shell .rail-arrow {display:none}
+  .choreo-shell #dance-editor,.choreo-shell #dance-editor .rehearsal-workspace {scroll-margin-top:98px}
+  .choreo-shell #dance-editor[data-stage="3"] .rehearsal-workspace {height:calc(100dvh - 102px)}
+  .choreo-shell #dance-editor .rehearsal-workspace:fullscreen {height:100%;scroll-margin-top:0}
+  #choreo-library .dialog-head,.choreo-library-tools,.choreo-library-list,.choreo-library-footer {padding-inline:10px}
+  .choreo-library-item {padding:7px;gap:5px}
+  .choreo-item-actions small {display:none}
+}
+
+#migration-status {color:var(--muted);font-size:12px;margin:0 0 8px}
+
+.project-menu{position:relative}
+.project-menu summary{cursor:pointer;font-weight:600;padding:6px 10px}
+.project-menu>div{position:absolute;top:100%;right:0;z-index:24;display:grid;gap:5px;padding:7px;background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:max-content}
