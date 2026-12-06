@@ -5,10 +5,16 @@ export const foundations = {
   leftTurn:{name:"左转弯",hint:"前进并向左转",mix:{forward:.65,turn:-1},pulse:true},
   rightTurn:{name:"右转弯",hint:"前进并向右转",mix:{forward:.65,turn:1},pulse:true},
   pivot:{name:"原地掉头",hint:"只给转向杆量，角度随时间和地面而变",mix:{turn:1},pulse:true},
+  wheelPivotLeft:{name:"绕左轮转身",hint:"左轮附近作支点，右轮沿弧线推行。轮速按窄弧的比例变化。",mix:{forward:.30,turn:-1},pulse:true,preserveTravel:true},
+  wheelPivotRight:{name:"绕右轮转身",hint:"右轮附近作支点，左轮沿弧线推行。轮速按窄弧的比例变化。",mix:{forward:.30,turn:1},pulse:true,preserveTravel:true},
   lookLeft:{name:"向左看",hint:"云台向左",mix:{gimbal:-1},pulse:true},
   lookRight:{name:"向右看",hint:"云台向右",mix:{gimbal:1},pulse:true},
   lookUp:{name:"抬头",hint:"机身俯仰",mix:{pitch:-1},pulse:true},
   lookDown:{name:"低头",hint:"机身俯仰",mix:{pitch:1},pulse:true},
+  pressLeft:{name:"左侧压腿",hint:"左侧降低，保持一拍的重心再回正。",mix:{roll:-1},pulse:true},
+  pressRight:{name:"右侧压腿",hint:"右侧降低，保持一拍的重心再回正。",mix:{roll:1},pulse:true},
+  bodyUp:{name:"升高机身",hint:"逐步抬高机身，再回到站姿高度。",mix:{height:1},pulse:true},
+  bodyDown:{name:"降低机身",hint:"双侧一起压低，再恢复站姿高度。",mix:{height:-1},pulse:true},
   press:{name:"左右压腿",hint:"横滚交替，重心随之降低",mix:{roll:1,height:-.6},pattern:"press"},
   cross:{name:"交叉轮步",hint:"两轮用弧线交替走位，模拟交叉步",mix:{forward:.65,turn:.9,roll:.5},pattern:"cross"},
   stageLeft:{name:"云台朝前 · 左移",hint:"两轮走一对反向弧线，云台补偿底盘偏航。用于 MuJoCo 预演。",mix:{forward:1,turn:-1,gimbal:1},sideStep:1,simulationOnly:true},
@@ -39,6 +45,14 @@ export const basicSkills = {
   bounce:{name:"机身起伏", hint:"随拍升高和降低机身", mix:{height:1}},
   rest:  {name:"停拍", hint:"摇杆回中，留出节拍", mix:{}},
 };
+
+export const minimumJumpCycle=2.4;
+
+export function jumpCue(move,from,to){
+  if(move.command!=="jump" && (!move.jumpPhase || to-from<minimumJumpCycle-1e-6))return null;
+  const time=move.command==="jump"?from:from+(to-from)*move.jumpPhase;
+  return {time,landingY:move.landingY,relativeLanding:move.relativeLanding};
+}
 
 // Four-beat greeting. Ease through a small lift, a deeper nod, a hold, and a return.
 function salutePitch(angle) {

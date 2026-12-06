@@ -6,16 +6,17 @@
   <meta name="color-scheme" content="dark">
   <title>Beni Choreo · Beni 编舞台</title>
   <link rel="stylesheet" href="/assets/panel.css?v=prairie1-rhythm-lock1-step-edit3">
-  <link rel="stylesheet" href="/assets/choreo.css?v=choreo2">
+  <link rel="stylesheet" href="/assets/choreo.css?v=action-groups1">
   <script type="importmap">{"imports":{"three":"/sim/three.module.js"}}</script>
-  <script type="module" src="/assets/start.js"></script>
+  <script type="module" src="/assets/start.js?v=axis-library1"></script>
 </head>
 <body>
   <aside class="rail">
-    <a class="brand" href="#dance" aria-label="Beni Choreo 首页">
+    <a class="brand" href="#actions" aria-label="Beni Choreo 首页">
       <span class="mark" aria-hidden="true"><i></i><i></i></span><span>Beni Choreo <small>Beni 编舞台</small></span>
     </a>
     <nav aria-label="Beni Choreo 导航">
+      <button id="choreo-actions" type="button" aria-pressed="false">动作练习</button>
       <button type="button" data-choreo-step="1" aria-pressed="false">裁剪</button>
       <button type="button" data-choreo-step="2" aria-pressed="false">踩点</button>
       <button type="button" data-choreo-step="3" aria-pressed="false">编舞</button>
@@ -29,7 +30,7 @@
   </aside>
   <main>
     <header class="top">
-      <div><h1 id="page-title">编舞工作台</h1></div>
+      <div><h1 id="page-title">动作练习</h1></div>
       <div class="top-actions">
         <details class="project-menu"><summary>作品管理</summary><div>
           <button id="save-library" type="button" disabled>保存作品包到项目</button>

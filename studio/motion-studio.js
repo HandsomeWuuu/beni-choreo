@@ -1,16 +1,16 @@
-import {simulationView} from "./rehearsal.js?v=sidestep2";
-import {bindSequencePreview} from "./sequence-preview.js?v=sidestep2";
+import {jumpTimingIssue,simulationView} from "./rehearsal.js?v=axis-library1";
+import {bindSequencePreview} from "./sequence-preview.js?v=axis-library1";
 import {bindStepSorting} from "./motion-sort.js?v=edit1";
-import {movementSignal} from "./dance-moves.js?v=sidestep2";
-import {skills} from "./dance-library.js?v=sidestep2";
+import {jumpCue,movementSignal} from "./dance-moves.js?v=axis-library1";
+import {availableSkills,skills} from "./dance-library.js?v=axis-library1";
 export {skills};
 export const axes = {
   turn:   {label:"转向", center:1000, color:"#ffc285"},
   pitch:  {label:"俯仰", center:31,   color:"#9cdac6"},
-  roll:   {label:"横滚", center:31,   color:"#b8b2ed"},
+  roll:   {label:"横滚", center:31, max:63, color:"#b8b2ed"},
   forward:{label:"前后", center:1000, color:"#a4c9f3"},
   gimbal: {label:"云台", center:1000, color:"#f1afa7"},
-  height: {label:"高度", center:15,   color:"#c6d68f"},
+  height: {label:"高度", center:15, max:31, color:"#c6d68f"},
 };
 const storageKey = "beni.motion.groups.v1";
 function step(skill,beats=4,amplitude=85) {
@@ -75,9 +75,12 @@ function sample(part,beat) {
   return sampleCycle(part.skill,beat/part.beats,part.amplitude);
 }
 
-export function signalFrame(signal) {
-  return Object.fromEntries(Object.entries(axes).map(([axis,{center}])=>
-    [axis,center+Math.round(center*(signal[axis] ?? 0))]));
+export function signalFrame(signal, fullStroke=false) {
+  return Object.fromEntries(Object.entries(axes).map(([axis,{center,max=2*center}])=>{
+    const value=signal[axis] ?? 0;
+    const span=fullStroke && value>0 ? max-center : center;
+    return [axis,center+Math.round(span*value)];
+  }));
 }
 
 export function createMotionStudio({card,esc,notice,getState,driveData,sendHold,button}) {
@@ -159,7 +162,7 @@ export function createMotionStudio({card,esc,notice,getState,driveData,sendHold,
         <div class="motion-axes" aria-label="编排输入幅度">${Object.entries(axes).map(([key,axis])=>
           `<div style="--ink:${axis.color}"><span>${axis.label}</span><i><b id="motion-meter-${key}"></b></i><output id="motion-value-${key}">0%</output></div>`).join("")}</div>`)}
       ${card("舞步库",`<label>查找舞步<input id="motion-search" type="search" placeholder="输入动作名或轴名"></label>
-        <label class="motion-insert">添加位置<select id="motion-insert"><option value="after">当前步骤之后</option><option value="end">舞段末尾</option></select></label><p id="motion-no-results" hidden>没有匹配的舞步</p><div class="motion-library">${Object.entries(skills).map(([key,s])=>
+        <label class="motion-insert">添加位置<select id="motion-insert"><option value="after">当前步骤之后</option><option value="end">舞段末尾</option></select></label><p id="motion-no-results" hidden>没有匹配的舞步</p><div class="motion-library">${availableSkills().map(([key,s])=>
         `<button data-add="${key}" style="--ink:${color(key)}"><span><strong>${esc(s.name)}</strong><small>${esc(s.hint)}</small></span><b aria-hidden="true">＋</b></button>`).join("")}</div>`)}</div>`;
   }
 
@@ -208,7 +211,7 @@ export function createMotionStudio({card,esc,notice,getState,driveData,sendHold,
     $("motion-edit").innerHTML=p?`<div class="motion-caption"><strong>步骤 ${selected+1} · ${esc(skills[p.skill].name)}</strong><div class="motion-order">
       <button data-order="-1" aria-label="前移片段" ${selected===0?"disabled":""}>↑</button><button data-order="1" aria-label="后移片段" ${selected===g.parts.length-1?"disabled":""}>↓</button>
       <button id="motion-duplicate">复制一步</button><button id="motion-remove">移除</button></div></div>
-      <label class="motion-replace">更换本步动作<select id="motion-skill">${Object.entries(skills).map(([id,s])=>`<option value="${id}" ${id===p.skill?"selected":""}>${esc(s.name)}</option>`).join("")}</select></label>
+      <label class="motion-replace">更换本步动作<select id="motion-skill">${availableSkills(p.skill).map(([id,s])=>`<option value="${id}" ${id===p.skill?"selected":""}>${esc(s.name)}</option>`).join("")}</select></label>
       <div class="motion-fields"><label>幅度 <output id="motion-percent">${p.amplitude}%</output><input id="motion-amp" type="range" min="1" max="100" value="${p.amplitude}" ${p.skill==="rest" || skills[p.skill].command?"disabled":""}></label>
       <label>每轮拍数<select id="motion-beats">${options(cycles,p.beats)}</select></label><label>重复轮数<select id="motion-repeat">${options(repeats,p.repeat)}</select></label></div>`:"";
     const beats=beatsIn(g.parts);
@@ -224,7 +227,8 @@ export function createMotionStudio({card,esc,notice,getState,driveData,sendHold,
   function sync() {
     if (!$("motion-studio")) return;
     const s=getState(), simulationOnly=parts().some(p=>skills[p.skill].simulationOnly);
-    const runnable=["live","demo"].includes(s.mode) && !issue(s) && !simulationOnly;
+    const timingIssue=jumpTimingIssue(parts(),group().bpm);
+    const runnable=["live","demo"].includes(s.mode) && !issue(s) && !simulationOnly && !timingIssue;
     if (run?.gesture && (!runnable || s.mode!==run.mode)) {
       stop(s.driveIssue || "设备连接已切换"); return;
     }
@@ -233,7 +237,7 @@ export function createMotionStudio({card,esc,notice,getState,driveData,sendHold,
     $("motion-play").disabled=!!run || empty || !runnable;
     $("motion-preview").disabled=$("motion-single").disabled=!!run || empty;
     $("motion-stop").disabled=!run;
-    $("motion-ready").textContent=simulationOnly?"所选舞步仅供 MuJoCo 预演":(runnable?"设备播放使用慢速挡":s.driveIssue || "连接 BENI 后可真机播放")+" · Esc 停止"+(parts().some(p=>skills[p.skill].landingY)?" · 横向落点仅供预演，真机执行原地起跳":"");
+    $("motion-ready").textContent=timingIssue || (simulationOnly?"所选舞步仅供 MuJoCo 预演":(runnable?"设备播放使用慢速挡":s.driveIssue || "连接 BENI 后可真机播放")+" · Esc 停止"+(parts().some(p=>skills[p.skill].landingY)?" · 横向落点仅供预演，真机执行原地起跳":""));
   }
 
   function showSignal(signal) {
@@ -264,13 +268,14 @@ export function createMotionStudio({card,esc,notice,getState,driveData,sendHold,
   function start(device,test=null) {
     const s=getState();
     const sequence=test?test.parts:parts().slice();
+    const bpm=test?test.bpm:group().bpm;
     const first=skills[sequence[0]?.skill]?.command;
     const blocked=s.driveIssue && !(first==="unlock" && s.driveIssue==="等待机身起身并进入活动状态");
-    if(run || !sequence.length || (device && (!["demo","live"].includes(s.mode) || blocked ||
+    if(run || !sequence.length || jumpTimingIssue(sequence,bpm,{fullStroke:test?.fullStroke}) || (device && (!["demo","live"].includes(s.mode) || blocked ||
         sequence.some(p=>skills[p.skill].simulationOnly))) || (test && s.mode!=="live"))return false;
     simulation?.stop();
     $("motion-list")?.querySelector("[data-playing]")?.removeAttribute("data-playing");
-    const total=beatsIn(sequence), bpm=test?test.bpm:group().bpm;
+    const total=beatsIn(sequence);
     const offset=!test && solo?beatsIn(group().parts.slice(0,selected)):0;
     const session={gesture:device?crypto.randomUUID():null,mode:s.mode,test,current:sequence[0].skill};
     const started=performance.now();
@@ -289,7 +294,7 @@ export function createMotionStudio({card,esc,notice,getState,driveData,sendHold,
       while(i<sequence.length-1 && local>=length(sequence[i])) local-=length(sequence[i++]);
       const p=sequence[i], index=solo?selected:i;
       session.current=p.skill;
-      const signal=beat===total?{}:sample(p,local);
+      const signal=beat===total?{}:test?.sample?test.sample(beat*60/bpm):sample(p,local);
       if(test)test.onTick(beat*60/bpm,signal);
       else {
         const status=`${device?(s.mode==="demo"?"模拟播放":"真机播放"):"本地预演"} · ${skills[p.skill].name} · 第 ${Math.min(total,Math.floor(beat)+1)} / ${total} 拍`;
@@ -301,9 +306,12 @@ export function createMotionStudio({card,esc,notice,getState,driveData,sendHold,
         showSignal(signal);
       }
       try {
-        const cmd=skills[p.skill].command;
+        const move=skills[p.skill],round=Math.floor(local/p.beats);
+        const trigger=i+"-"+round;
+        const cue=move.jumpPhase?jumpCue(move,0,p.beats*60/bpm):null;
+        const triggeredJump=cue && trigger!==lastTrigger && (local-round*p.beats)*60/bpm>=cue.time;
+        const cmd=move.command || (triggeredJump?"jump":null);
         if(device && cmd && beat<total){
-          const trigger=i+"-"+Math.floor(local/p.beats);
           if(trigger!==lastTrigger){
             lastTrigger=trigger;
             await sendHold({active:false,gesture:session.gesture});if(run!==session)return;
@@ -311,7 +319,7 @@ export function createMotionStudio({card,esc,notice,getState,driveData,sendHold,
             await button(cmd);previousTick=performance.now();
           }
         }else if (device && beat<total) await sendHold({active:true, gesture:session.gesture,
-          data:{...driveData([0,0]),...signalFrame(signal),speed:0}});
+          data:{...driveData([0,0]),...signalFrame(signal,test?.fullStroke),speed:0}});
       } catch (err) { if(run===session) stop(err.message); return; }
       if (run!==session) return;
       if (beat===total) { stop(device?"指令播放完毕":"预演完毕"); return; }

@@ -1,5 +1,5 @@
-import {rehearsal} from "./rehearsal.js?v=sidestep2";
-import {skills} from "./dance-library.js?v=sidestep2";
+import {rehearsal} from "./rehearsal.js?v=axis-library1";
+import {skills} from "./dance-library.js?v=axis-library1";
 
 // Compute the current score once. A step plays its interval in that trace, so
 // its starting posture includes the preceding movement, even after a reorder.
@@ -66,11 +66,12 @@ export function bindSequencePreview(root,onFrame){
     if(!changed)return; // The in-flight build will use the latest request.
     signature=key;
     plan=rehearsal(structuredClone(group),0,false);
+    if(plan.timingIssue){release();status.textContent=plan.timingIssue;return;}
     controller=new AbortController();
     const {signal}=controller;
     status.textContent="正在计算 MuJoCo 动作…";
     try{
-      const {preparePhysics}=await import("./dance-physics.js?v=sidestep2");
+      const {preparePhysics}=await import("./dance-physics.js?v=axis-library1");
       signal.throwIfAborted();
       const model=await preparePhysics({root,start:0,end:plan.duration,viewpoint,ensemble,
         sample:t=>plan.at(t).signal,hits:plan.hits,jumpTimes:plan.jumpTimes,story:plan.story,signal,

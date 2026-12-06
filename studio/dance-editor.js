@@ -1,4 +1,4 @@
-import {bindChoreoLibrary,choreoLibraryView} from "./choreo-library.js?v=choreo1";
+import {bindChoreoLibrary,choreoLibraryView} from "./choreo-library.js?v=axis-library1";
 import {musicStyle,movementStyle} from "./dance-style.js?v=1";
 import {trimPanel,bindTrim} from "./dance-trim.js?v=timeline1";
 import {accentAxis,compactTravel,jumpOnAccent,musicAmplitude,planDance,stageStyles} from "./dance-match.js?v=rhythm-lock1";
@@ -6,8 +6,9 @@ import {metricalAccents,posePeaks,detailPlan,mappedPhase,dynamicsEnvelope,amplit
 import {soundEntries,danceIntervals,fitSteps} from "./dance-intervals.js?v=rhythm-lock1";
 import {phraseSections} from "./dance-phrases.js?v=phrase1";
 import {analyzeWaveform,paintWave} from "./dance-waveform.js?v=detail1";
-import {axes, skills, signalFrame, loadBook, sampleCycle, groupTemplates, templateGroup} from "./motion-studio.js?v=sidestep2";
-import {movementSignal} from "./dance-moves.js?v=sidestep2";
+import {axes, skills, signalFrame, loadBook, sampleCycle, groupTemplates, templateGroup} from "./motion-studio.js?v=axis-library1";
+import {availableSkills,composites} from "./dance-library.js?v=axis-library1";
+import {jumpCue,minimumJumpCycle,movementSignal} from "./dance-moves.js?v=axis-library1";
 import {analyze,songRecord,listSongs,cueMoves,croppedWav} from "./dance-audio.js?v=cutflow1";
 import {lyricTools,beatTools,preciseBeats,groupControls,castTools,bindCast} from "./dance-workshop.js?v=stagewide1";
 
@@ -45,7 +46,7 @@ function readInstruction(text) {
   for (const piece of text.trim().replace(/[。.!！]+$/,"").split(/[,，、；;\n]+/)) {
     const phrase=piece.replace(/\s+/g,"").replace(/^(请|把这段|这一段|这段)/g,"");
     const name=phrase.replace(/^(动作)?(换成|改成|改为|换为|用)/,"");
-    const found=Object.entries(moves).find(([,m])=>m.name===name)?.[0] ?? aliases[name];
+    const found=availableSkills().find(([,m])=>m.name===name)?.[0] ?? aliases[name];
     if(typeof found==="string" && Object.hasOwn(moves,found)){patch.move=found;continue;}
     const amplitude=phrase.match(/^幅度(?:改成|设为|调到|改为|到)?(\d{1,3})[%％]?$/);
     if (amplitude && int(+amplitude[1],1,100)) {patch.amp=+amplitude[1];continue;}
@@ -104,8 +105,8 @@ export function createDanceEditor({card,esc,notice,getState,driveData,sendHold,b
         const story=inRange.filter(c=>moves[c.move].command && moves[c.move].command!=="jump")
           .map(c=>({command:moves[c.move].command,name:moves[c.move].name,
             from:timeAt(c.start),to:timeAt(endBeat(clips.indexOf(c)))}));
-        const jumpTimes=inRange.filter(c=>moves[c.move].command==="jump" && timeAt(c.start)>=start-.00001).map(c=>({time:timeAt(c.start),landingY:moves[c.move].landingY,relativeLanding:moves[c.move].relativeLanding}));
-        const {preparePhysics}=await import("./dance-physics.js?v=rhythm-lock1");
+        const jumpTimes=inRange.map(c=>clipJump(clips.indexOf(c))).filter(cue=>cue && cue.time>=start-.00001 && cue.time<end);
+        const {preparePhysics}=await import("./dance-physics.js?v=axis-library1");
         controller.signal.throwIfAborted();
         const ready=await preparePhysics({root,start,end,viewpoint,stage:true,naiwa:songId===naiwaSong,sample:t=>t>=inputStart && t<=inputEnd?sample(t,inputStart,inputEnd,!compare):sample(t,start,end,!compare),
           cues:musicalCues(start,end),hits:score.drumHits,jumpTimes,story,ensemble:settings.cast,signal:controller.signal,onProgress:f=>loading("正在计算动作轨迹 "+Math.round(f*100)+"%")});
@@ -205,7 +206,7 @@ export function createDanceEditor({card,esc,notice,getState,driveData,sendHold,b
     const groups=new Map([["基础动作",[]],["组合动作",[]],["固件动作",[]],["仅仿真",[]]]);
     for(const [id,move] of Object.entries(moves)){
       const name=move.simulationOnly?"仅仿真":move.command?"固件动作":move.layers?"组合动作":"基础动作";
-      groups.get(name).push(`<option value="${id}">${esc(move.name)}</option>`);
+      groups.get(name).push(`<option value="${id}"${move.archived?" hidden":""}>${esc(move.name)}</option>`);
     }
     return [...groups].filter(([,options])=>options.length).map(([label,options])=>
       `<optgroup label="${label}">${options.join("")}</optgroup>`).join("");
@@ -500,16 +501,18 @@ export function createDanceEditor({card,esc,notice,getState,driveData,sendHold,b
     $("dance-accents").checked=!c.muteAccents;
     $("dance-accents-times").textContent=cues.map(cue=>hitStamp(cue.t)).join("、");
     $("align-detail").checked=!!c.alignBeats;
-    $("align-detail").disabled=c.move==="rest" || !!moves[c.move].command;
+    const jumpCombo=!!moves[c.move].jumpPhase;
+    $("align-detail").disabled=c.move==="rest" || !!moves[c.move].command || jumpCombo;
     $("dance-dynamics").checked=!!c.dynamics;
     $("dance-dynamics").disabled=$("align-detail").disabled || !c.alignBeats;
     $("dance-move").value=c.move;
     const special=c.move==="rest" || !!moves[c.move].command;
-    $("dance-period").disabled=special;
+    $("dance-period").disabled=special || jumpCombo;
     $("dance-period").value=c.fit?"fit":String(c.cycle);
-    $("step-cycle-summary").textContent=special?"":c.fit?"整步一轮":c.cycle+" 拍一轮";
+    $("step-cycle-summary").textContent=special?"":jumpCombo?"组合起跳":c.fit?"整步一轮":c.cycle+" 拍一轮";
     const span=endBeat(selected)-c.start;
-    $("tempo-reading").textContent=special?"这个动作按指令执行":`这一步占 ${+span.toFixed(2)} 拍 · 播放 ${c.fit?1:+(span/c.cycle).toFixed(2)} 轮`;
+    $("tempo-reading").textContent=jumpCombo?(clipJump(selected)?"整步一轮，保留蓄力和落地时间":`这一舞步需要至少 ${minimumJumpCycle} 秒`):
+      special?"这个动作按指令执行":`这一步占 ${+span.toFixed(2)} 拍 · 播放 ${c.fit?1:+(span/c.cycle).toFixed(2)} 轮`;
     $("step-solo").disabled=!!play || busy;
     $("dance-amp").value=c.amp || 84;
     $("dance-amp-value").value=c.move==="rest"?0:c.amp;
@@ -613,10 +616,29 @@ export function createDanceEditor({card,esc,notice,getState,driveData,sendHold,b
     const end=scope==="clip"?Math.min(settings.to,timeAt(endBeat(selected))):settings.to;
     return [start,end];
   }
+  function clipJump(index){
+    const clip=clips[index];
+    return jumpCue(moves[clip.move],timeAt(clip.start),timeAt(endBeat(index)));
+  }
+  function jumpRangeIssue(from,to){
+    for(const [index,clip] of clips.entries()){
+      const start=timeAt(clip.start),end=timeAt(endBeat(index));
+      if(!moves[clip.move].jumpPhase || end<=from || start>=to)continue;
+      const cue=clipJump(index),name=moves[clip.move].name;
+      if(!cue)return `${name}需要至少 ${minimumJumpCycle} 秒，请延长舞步。`;
+      if(cue.time>=from && cue.time<to && (from>start+.001 || to<end-.001))
+        return `请完整选中「${name}」，为蓄力和落地留出时间。`;
+    }
+    return "";
+  }
   function liveIssue(s){
     const [at,end]=play?[position,play.until]:rehearsalRange();
     if(clips.some((part,i)=>moves[part.move].simulationOnly && timeAt(part.start)<end && timeAt(endBeat(i))>at))
       return "排练范围含仅供仿真的移步";
+    if(!play){
+      const timingIssue=jumpRangeIssue(at,end);
+      if(timingIssue)return timingIssue;
+    }
     if(s.driveIssue!=="等待机身起身并进入活动状态")return s.driveIssue;
     const cmd=moves[clips[clipAt(beatAt(at))].move].command;
     return cmd==="unlock" || (play?.posture && cmd==="lock")?null:s.driveIssue;
@@ -737,6 +759,9 @@ export function createDanceEditor({card,esc,notice,getState,driveData,sendHold,b
         plans[i].filter(p=>p.label);
       for(const p of points)details.push({...p,clip:i});
       if(!authored?.length && moves[part.move].command)details.push({t:from,label:moves[part.move].name,clip:i});
+      const combinedJump=moves[part.move].jumpPhase && clipJump(i);
+      if(combinedJump && combinedJump.time>=from && combinedJump.time<end)
+        details.push({t:combinedJump.time,label:"起跳指令",clip:i});
       const landing=jumpLanding(part);
       if(landing && landing.t<end)details.push({...landing,label:landing.matched?"落地重音":"预计落地",clip:i});
     }
@@ -798,6 +823,11 @@ export function createDanceEditor({card,esc,notice,getState,driveData,sendHold,b
   }
   function sample(t,start,end,simulate=false) {
     const beat=beatAt(t),idx=clipAt(beat),part=clips[idx],local=beat-part.start;
+    const move=moves[part.move];
+    if(move.jumpPhase){
+      const from=timeAt(part.start),to=timeAt(endBeat(idx));
+      return movementSignal(move,clamp((t-from)/(to-from),0,1),part.amp/100);
+    }
     const span=endBeat(idx)-part.start;
     // Start the shoulder accent slightly ahead of the soundtrack to allow
     // the chassis to reach its first peak on the beat. Fade the offset by the end.
@@ -842,8 +872,7 @@ export function createDanceEditor({card,esc,notice,getState,driveData,sendHold,b
         signal[cue.axis]=base+(cue.side*cue.amp*playbackEdge-base)*blend;
       }
     }
-    const move=moves[part.move];
-    if((settings.compactStage || part.compactTravel) && move.mix.forward && !move.simulationOnly && !move.command){
+    if((settings.compactStage || part.compactTravel) && move.mix.forward && !move.preserveTravel && !move.simulationOnly && !move.command){
       const period=part.fit?span:part.cycle;
       const onset=part.start+period*Math.floor(Math.max(0,local)/period);
       const from=Math.max(start,timeAt(onset)),to=Math.min(end,timeAt(Math.min(endBeat(idx),onset+period)));
@@ -868,6 +897,11 @@ export function createDanceEditor({card,esc,notice,getState,driveData,sendHold,b
       run.originalClips=clips;run.restoreCursor=position;run.audition=audition.name;
       clips=replaceRange(startTime,until,audition.steps.map(s=>arrangedClip(s,beatAt(s.start))));
       updateAccents();clearPhysics();
+    }
+    const timingIssue=jumpRangeIssue(startTime,until);
+    if(timingIssue){
+      if(run.originalClips){clips=run.originalClips;updateAccents();previewPhysics();}
+      notice(timingIssue,true);return;
     }
     position=startTime;play=run;lock(true);stateText="正在载入音乐";if(run.audition)drawTrack();sync();
     if(play!==run)return;
@@ -928,7 +962,15 @@ export function createDanceEditor({card,esc,notice,getState,driveData,sendHold,b
       try {
         if(play!==run)return;
         if(run.gesture && !done)run.sentMotion=true;
-        if(run.gesture && moves[c.move].command) {
+        const move=moves[c.move],cue=move.jumpPhase && clipJump(i);
+        const needJump=cue && cue.time>=startTime && position>=cue.time && run.embeddedJump!==i;
+        if(run.gesture && needJump && !done){
+          run.embeddedJump=i;
+          await sendHold({active:false,gesture:run.gesture});if(play!==run)return;
+          run.gesture=crypto.randomUUID();
+          await button("jump");
+          lastTick=performance.now();
+        }else if(run.gesture && move.command) {
           if(entered && !done && timeAt(c.start)>=startTime-.001){
             run.posture=["lock","unlock"].includes(moves[c.move].command);
             await sendHold({active:false,gesture:run.gesture});if(play!==run)return;
@@ -1372,7 +1414,7 @@ export function createDanceEditor({card,esc,notice,getState,driveData,sendHold,b
   }
   function eligibleForMatch(id){
     const move=moves[id];
-    return move && id!=="rest" && id!=="pivot" && !move.command && !move.simulationOnly &&
+    return move && !move.archived && id!=="rest" && id!=="pivot" && !move.command && !move.jumpPhase && !move.preserveTravel && !move.simulationOnly &&
       (!move.mix.forward || (settings.matchTravel==="steps" &&
         [move.mix.pitch,move.mix.roll,move.mix.height,move.mix.gimbal].some(Boolean)));
   }
@@ -1705,7 +1747,7 @@ export function createDanceEditor({card,esc,notice,getState,driveData,sendHold,b
       $("ws-library").append(custom);
     }
     const singles=document.createElement("optgroup");singles.label="动作组";
-    for(const [id,move] of Object.entries(moves))if(move.layers)singles.append(new Option(move.name,"move:"+id));
+    for(const [id,move] of composites())singles.append(new Option(move.name,"move:"+id));
     $("ws-library").append(singles);
     const presets=document.createElement("optgroup");presets.label="内置舞段";
     groupTemplates.forEach((g,i)=>presets.append(new Option(g.name,"preset:"+i)));
@@ -1864,7 +1906,7 @@ export function createDanceEditor({card,esc,notice,getState,driveData,sendHold,b
       $("dance-note-status").textContent="Codex 正在处理 "+hitStamp(from)+" – "+hitStamp(to);
       const reply=await ask("choreograph",{range:[from,to],current:{move:c.move,amp:c.amp,cycle:c.cycle},
         instruction,lyrics:settings.lines.filter(l=>l.start<to && l.end>from).map(l=>l.text).join(" "),
-        choices:Object.fromEntries(Object.entries(moves).sort(([a,ma],[b,mb])=>{
+        choices:Object.fromEntries(availableSkills(c.move).sort(([a,ma],[b,mb])=>{
           const priority=(id,m)=>id===c.move?3:instruction.includes(m.name)?2:id.startsWith("combo_")?0:1;
           return priority(b,mb)-priority(a,ma);
         }).slice(0,60).map(([k,v])=>[k,v.name]))},true);

@@ -1,8 +1,8 @@
-import {createGroupTest} from "./group-test.js?v=sidestep2";
+import {createGroupTest} from "./group-test.js?v=axis-library1";
 import {createFoundationStage} from "./foundation-stage.js?v=sidestep2";
-import {basicSkills} from "./dance-moves.js?v=sidestep2";
-import {createDanceEditor} from "./dance-editor.js?v=sidestep2-prairie1-rhythm-lock1-step-edit3-choreo2";
-import {createMotionStudio,axes} from "./motion-studio.js?v=sidestep2";
+import {basicSkills} from "./dance-moves.js?v=axis-library1";
+import {createDanceEditor} from "./dance-editor.js?v=axis-library1";
+import {createMotionStudio,axes} from "./motion-studio.js?v=axis-library1";
 import {createDriveInput} from "./drive-input.js?v=choreo1";
 
 const $ = (id) => document.getElementById(id);
@@ -59,6 +59,7 @@ const groupTest=createGroupTest({studio,card,esc,getState:()=>state,useMove:(id,
 const dance=createDanceEditor(motionServices);
 const foundation=createFoundationStage({moves:basicSkills,axes,esc,card,suggest:dance.suggest});
 const pages={
+  actions:[groupTest,"动作练习"],
   dance:[dance,"编舞工作台"],basics:[foundation,"基础动作"],
   "group-test":[groupTest,"动作组试跳"],sequence:[studio,"顺序编排"]
 };
@@ -70,19 +71,25 @@ function stopHold() {
 }
 function visitPage() {
   const route=location.hash.slice(1);
-  const next=Object.hasOwn(pages,route)?route:"dance";
+  const linkedSong=!route && new URLSearchParams(location.search).has("song");
+  const next=Object.hasOwn(pages,route)?route:linkedSong?"dance":"actions";
   if(panel===next)return;
   if(panel){stopHold();pages[panel][0].leave();}
   panel=next;
   const [page,title]=pages[next];
   $("page-title").textContent=title;
-  $("workspace").innerHTML=page.page();
+  $("workspace").innerHTML=page.page(next==="actions");
+  $("choreo-actions").setAttribute("aria-pressed",String(next==="actions"));
+  if(next!=="dance"){
+    for(const step of document.querySelectorAll("[data-choreo-step]"))step.setAttribute("aria-pressed","false");
+  }
   page.bind();
   if(next==="sequence")$("motion-test-link").onclick=groupTest.fromEditor;
   window.scrollTo(0,0);
   $("workspace").focus({preventScroll:true});
   renderState();
 }
+$("choreo-actions").onclick=()=>goTo("actions");
 function goTo(name) {
   if(panel===name)return;
   location.hash=name;

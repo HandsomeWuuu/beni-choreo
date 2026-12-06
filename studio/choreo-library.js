@@ -1,4 +1,5 @@
-import {groupTemplates,loadBook,skills,templateGroup} from "./motion-studio.js?v=sidestep2";
+import {groupTemplates,loadBook,skills,templateGroup} from "./motion-studio.js?v=axis-library1";
+import {availableSkills} from "./dance-library.js?v=axis-library1";
 
 const categories=[["all","全部"],["basic","基础动作"],["move","同拍动作组"],["preset","内置舞段"],["mine","我的舞段"]];
 
@@ -17,7 +18,7 @@ export function choreoLibraryView(){
 }
 
 function libraryEntries(){
-  const singles=Object.entries(skills).map(([skill,move])=>({
+  const singles=availableSkills().map(([skill,move])=>({
     id:"move:"+skill,kind:move.layers?"move":"basic",name:move.name,skill,
     parts:[{skill,beats:4,repeat:1,amplitude:skill==="rest"?0:90}]
   }));
@@ -37,7 +38,7 @@ export function bindChoreoLibrary(dialog,{esc,target,run}){
       const names=entry.parts.map(part=>skills[part.skill].name);
       const count=entry.parts.reduce((n,part)=>n+part.repeat,0);
       const move=entry.skill && skills[entry.skill];
-      const fixed=entry.parts.some(part=>skills[part.skill].command);
+      const fixed=entry.parts.some(({skill})=>skills[skill].command || skills[skill].jumpPhase);
       const mode=entry.parts.some(part=>skills[part.skill].simulationOnly)?"仅仿真":
         fixed?"含固件动作":entry.parts.some(part=>skills[part.skill].mix.forward)?"含走位":"";
       const detail=entry.skill?(move.hint || ""):names.join(" → ");

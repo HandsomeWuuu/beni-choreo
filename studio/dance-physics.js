@@ -105,7 +105,7 @@ function measureMusicalCues({frames,stride,start,frameDt,airborne},cues){
 function simulate(inputs,headingLock,jumps,signal,onProgress) {
   return new Promise((resolve,reject)=>{
     signal.throwIfAborted();
-    const worker=new Worker(new URL("./dance-physics-worker.js?v=rhythm-lock1",import.meta.url),{type:"module"});
+    const worker=new Worker(new URL("./dance-physics-worker.js?v=axis-library1",import.meta.url),{type:"module"});
     let parts;
     function cleanup(){worker.terminate();signal.removeEventListener("abort",abort);}
     function abort(){cleanup();reject(signal.reason);}
@@ -121,12 +121,12 @@ function simulate(inputs,headingLock,jumps,signal,onProgress) {
   });
 }
 
-export async function preparePhysics({root,start,end,viewpoint,sample,hits,cues=[],jumpTimes=[],story=[],ensemble,stage=false,naiwa=false,signal,onProgress}) {
+export async function preparePhysics({root,start,end,viewpoint,sample,hits,cues=[],jumpTimes=[],story=[],ensemble,stage=false,naiwa=false,poseSpans,signal,onProgress}) {
   const steps=Math.max(1,Math.ceil((end-start)/dt)),inputs=new Float32Array(steps*6);
   const headingLock=new Uint8Array(steps);
   for(let i=0;i<steps;i++){
     const s=sample(start+i*dt);
-    axes.forEach(({id,center=0,span},k)=>{inputs[i*6+k]=center+(s[id]||0)*span;});
+    axes.forEach(({id,center=0,span},k)=>{inputs[i*6+k]=center+(s[id]||0)*(poseSpans?.[id] ?? span);});
     headingLock[i]=s.holdHeading?1:0;
     if(Number.isFinite(s.rehearsalPitch))inputs[i*6+2]=s.rehearsalPitch;
   }
@@ -354,7 +354,7 @@ export async function preparePhysics({root,start,end,viewpoint,sample,hits,cues=
     if(wide)return offset.set(set.center.x,set.center.y,.025);
     if(formation==="facePair")return offset.set(0,0,sideJumps.length?.17:.115);
     if(fixedPreview)return offset.set(result.axleXY[0],result.axleXY[1],.115);
-    return offset.set(x-stageOrigin.x,y-stageOrigin.y,sideJumps.length?.17:.115);
+    return offset.set(x-stageOrigin.x,y-stageOrigin.y,viewpoint.targetHeight ?? (sideJumps.length?.17:.115));
   }
   const controls=new OrbitControls(camera,canvas);
   controls.minDistance=.22;controls.maxDistance=Math.max(2.5,home.length()*1.6);
@@ -409,7 +409,8 @@ export async function preparePhysics({root,start,end,viewpoint,sample,hits,cues=
   function viewFrom(relativeYaw){
     directed=false;
     const frame=Math.max(0,Math.min(n-1,Math.round((lastTime-start)/frameDt)));
-    const yaw=trace.headings[frame]+relativeYaw,distance=.44*(1+.42*(performers.length-1));
+    const yaw=trace.headings[frame]+relativeYaw;
+    const distance=(viewpoint.axisDistance ?? .44)*(1+.42*(performers.length-1));
     wide=false;viewpoint.wide=false;
     followCenter.copy(targetAt(frames[frame*stride+6],frames[frame*stride+7]));
     controls.target.copy(followCenter);

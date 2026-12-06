@@ -1,7 +1,7 @@
-import {rehearsal,simulationView} from "./rehearsal.js?v=sidestep2";
-import {axes, skills, groupTemplates, templateGroup} from "./motion-studio.js?v=sidestep2";
+import {rehearsal,sameBeatGroup,sameBeatPoseSpans,simulationView} from "./rehearsal.js?v=axis-library1";
+import {axes, skills, groupTemplates, templateGroup} from "./motion-studio.js?v=axis-library1";
 
-import {composites} from "./dance-library.js?v=sidestep2";
+import {actionCatalogGroups,composites} from "./dance-library.js?v=axis-library1";
 
 const sections={
   move:{title:"同拍动作组",hint:"多个动作在同一拍叠加"},
@@ -9,6 +9,9 @@ const sections={
   mine:{title:"自定义组合舞段",hint:"创建、编辑和试跳自己的舞段"}
 };
 const amplitudeKey="beni.rehearsal.amplitude.v1";
+const beatChoices=[1,2,4,8],repeatChoices=[1,2,3,4,6,8];
+const actionAxes={turn:"机身偏航",gimbal:"云台偏航",pitch:"俯仰",roll:"横滚",height:"升降",forward:"前后"};
+
 function readDefaultAmplitude(){
   try{
     const n=Number(localStorage.getItem(amplitudeKey));
@@ -21,15 +24,19 @@ const adjustable=p=>p.skill!=="rest" && !skills[p.skill].command;
 export function createGroupTest({studio,card,esc,getState,useMove}) {
   const $=id=>document.getElementById(id);
   const lastPick={};
+  const timing={bpm:96,beats:4,repeat:1};
+  let actionsOnly=false,homePick,homeAmplitude,selectedBeat=-1;
   let linkedPreset=new URLSearchParams(location.search).get("preset");
   let section="move",key,selected=0,solo=false,plan,scene,controller,frame,playing=false,live=false,position=0;
-  const viewpoint={},cast={formation:"line",members:[{skinId:"white",prop:"none"}]};
+  const viewpoint={},homeViewpoint={axisDistance:.68};
+  const jumpViewpoint={axisDistance:.90,offset:[.76,-.46,.22],targetHeight:.19};
+  const cast={formation:"line",members:[{skinId:"white",prop:"none"}]};
   let preferred=readDefaultAmplitude(),override=null;
   function sourceGroup(){
     if(key.startsWith("move:")){
       const skill=key.slice(5);
-      if(!skills[skill]?.layers)return null;
-      return {name:skills[skill].name,bpm:96,parts:[{skill,beats:4,amplitude:85,repeat:1}]};
+      if(!skills[skill])return null;
+      return sameBeatGroup(skill,actionsOnly?timing:undefined);
     }
     const [type,index]=key.split("-");
     return type==="mine"?studio.book.groups[+index]:templateGroup(+index);
@@ -38,30 +45,66 @@ export function createGroupTest({studio,card,esc,getState,useMove}) {
     const g=sourceGroup();
     if(!g)return null;
     const peak=g.parts.reduce((max,p)=>adjustable(p)?Math.max(max,p.amplitude):max,0);
-    const amplitude=override ?? preferred ?? (peak || 85);
+    const amplitude=(actionsOnly?homeAmplitude:override) ?? preferred ?? (peak || 85);
     const parts=g.parts.map(p=>adjustable(p) && peak!==amplitude?
       {...p,amplitude:Math.max(1,Math.round(p.amplitude*amplitude/peak))}:p);
     return {...g,parts,amplitude};
   }
-  function page(){
-    return '<div id="group-test">'+card("选择试跳内容",`
+  function actionCatalog(){
+    const groups=actionCatalogGroups();
+    const filters=["全部",...new Set(groups.map(group=>group.filter))];
+    return card("动作列表",`
+      <div class="actions-catalog-head">
+        <input id="action-search" type="search" placeholder="搜索动作或运动轴" aria-label="搜索动作">
+        <div id="action-filters" role="group" aria-label="按类别筛选">${filters.map((name,i)=>`
+          <button type="button" data-action-filter="${esc(name)}" aria-pressed="${i===0}">${esc(name)}</button>`).join("")}</div>
+      </div>
+      <div id="action-choices" aria-label="动作列表">${groups.map(({name,moves,filter},i)=>`
+        <section class="action-group" data-action-group="${esc(name)}" data-action-kind="${esc(filter)}" aria-labelledby="action-group-${i}">
+          <h3 id="action-group-${i}">${esc(name)}</h3>
+          <div class="action-group-grid">${moves.map(([id,move])=>`
+            <button type="button" data-action-move="${esc(id)}" aria-pressed="false">
+              <strong>${esc(move.name)}</strong><small>${[...Object.keys(move.mix).map(axis=>actionAxes[axis]),
+                ...(move.simulationOnly?["仿真"]:[]),...(move.jumpPhase?["起跳"]:[])].join(" · ")}</small>
+            </button>`).join("")}</div>
+        </section>`).join("")}</div><p id="action-empty" role="status" hidden>没找到匹配的动作。</p>`,
+      `<span class="actions-count">${groups.reduce((count,group)=>count+group.moves.length,0)} 个动作</span>`);
+  }
+  function page(focused=false){
+    actionsOnly=focused;
+    const selection=`
       <div id="gt-sections" role="group" aria-label="试跳分类">${Object.entries(sections).map(([id,{title,hint}])=>
         `<button type="button" data-section="${id}" aria-pressed="false"><strong>${title}</strong><small>${hint}</small></button>`).join("")}</div>
       <div class="workshop-tools"><label><span id="gt-picker-label"></span><select id="gt-group"></select></label>
       <label>测试范围<select id="gt-scope"><option value="all">整组</option><option value="one">只测选中步骤</option></select></label>
       <a id="gt-edit" class="foundation-link" href="#dance">用于选中舞段</a><a id="gt-new" href="#sequence" class="foundation-link" hidden>＋ 新建舞段</a></div>
-      <div class="workshop-tools gt-amplitude"><label for="gt-amplitude">试跳幅度 <output id="gt-percent" for="gt-amplitude"></output>
+      `;
+    const amplitude=`<div class="workshop-tools gt-amplitude"><label for="gt-amplitude">强度 <output id="gt-percent" for="gt-amplitude"></output>
         <input id="gt-amplitude" type="range" min="1" max="100" step="1"></label>
-        <button id="gt-save-amplitude" type="button">保存为默认</button><span id="gt-default" role="status"></span></div>
-      <div id="gt-steps" class="motion-library" aria-label="动作组步骤"></div><p id="gt-meta" class="section-note"></p>`)+
-      card("试跳场景",`<div id="gt-model">${simulationView(axes,"动作组 MuJoCo 预演")}</div>
+        <button id="gt-save-amplitude" type="button">保存为默认</button><span id="gt-default" role="status"></span></div>`;
+    const steps=`<div id="gt-steps" class="motion-library" aria-label="动作组步骤"></div><p id="gt-meta" class="section-note"></p>`;
+    const controls=actionsOnly?`<div class="action-parameters">
+      <div class="action-timing">
+        <label>速度（BPM）<input id="gt-bpm" type="number" min="40" max="180" step="1" value="${timing.bpm}"></label>
+        <label>每轮拍数<select id="gt-beats">${beatChoices.map(n=>`<option value="${n}">${n} 拍</option>`).join("")}</select></label>
+        <label>重复轮数<select id="gt-repeat">${repeatChoices.map(n=>`<option value="${n}">${n} 轮</option>`).join("")}</select></label>
+      </div>${amplitude}
+      </div><div id="action-beats" aria-label="每轮节拍"></div>`:"";
+    const transport=`<div class="workshop-tools action-transport"><button class="primary" id="gt-sim" disabled>仿真试跳</button><button id="gt-live" disabled>真机试跳</button><button id="gt-stop" class="danger" disabled>停止</button>
+      <output id="gt-status" role="status"></output></div>${actionsOnly?'<p class="section-note" id="action-live-readiness"></p>':""}`;
+    const preview=card(actionsOnly?'<span id="action-title"></span>':"试跳场景",`
+      ${actionsOnly?steps:""}
+      ${actionsOnly?transport:""}
+      <div id="gt-model">${simulationView(axes,"动作组 MuJoCo 预演")}</div>
+      ${controls}
       <div class="group-position"><input type="range" id="gt-time" aria-label="试跳位置" min="0" max="0" value="0" step=".01"><output id="gt-clock"></output></div>
       <strong id="gt-current"></strong><div class="dance-readings" aria-label="六轴指令">${Object.entries(axes).map(([id,a])=>`<div><span>${a.label}</span><b id="gt-axis-${id}" style="color:${a.color}">0%</b></div>`).join("")}</div>
-      <div class="workshop-tools"><button class="primary" id="gt-sim" disabled>仿真试跳</button><button id="gt-live" disabled>真机试跳</button><button id="gt-stop" class="danger" disabled>停止</button>
-      <output id="gt-status" role="status"></output></div>
+      ${actionsOnly?"":transport}
       <details id="gt-report"><summary>逐步检查仿真响应</summary>
       <table class="sim-metrics"><thead><tr><th>步骤</th><th>轴</th><th>目标范围</th><th>仿真响应范围</th></tr></thead><tbody id="gt-results"></tbody></table>
-      <button id="gt-copy" disabled>复制测试结果</button></details>`)+'</div>';
+      <button id="gt-copy" disabled>复制测试结果</button></details>`);
+    if(actionsOnly)return `<div id="group-test" class="actions-home"><div hidden>${selection}</div>${actionCatalog()}${preview}</div>`;
+    return '<div id="group-test">'+card("选择试跳内容",selection+amplitude+steps)+preview+'</div>';
   }
   function paint(t,signalOverride){
     position=t;
@@ -74,12 +117,22 @@ export function createGroupTest({studio,card,esc,getState,useMove}) {
     const {entry,repeat,signal}=plan.at(t);
     const part=entry.part,move=skills[part.skill];
     const primary=Object.keys(move.mix)[0] || "height";
-    if(!live)scene?.draw(t,primary);
+    if(!live || actionsOnly)scene?.draw(t,primary,0);
+    if(actionsOnly){
+      const beat=(playing || live || t>0) && t<plan.duration?Math.floor(t/plan.seconds)%part.beats:-1;
+      if(beat!==selectedBeat){
+        const markers=$("action-beats").children;
+        markers[selectedBeat]?.classList.remove("current");
+        markers[beat]?.classList.add("current");
+        selectedBeat=beat;
+      }
+    }
     $("gt-current").textContent=`第 ${entry.index+1} 步 · ${move.name} · 第 ${repeat} / ${part.repeat} 轮`;
     for(const id of Object.keys(axes))$("gt-axis-"+id).textContent=Math.round(((signalOverride ?? signal)[id] || 0)*100)+"%";
     for(const el of $("gt-steps").children)el.classList.toggle("gt-active",Number(el.dataset.index)===entry.index);
   }
   function liveIssue(){
+    if(plan?.timingIssue)return plan.timingIssue;
     if(plan?.parts.some(({part})=>skills[part.skill].simulationOnly))return "所选舞步仅供 MuJoCo 预演";
     const s=getState();
     if(s.mode!=="live")return "连接 BENI 后可真机试跳";
@@ -98,6 +151,11 @@ export function createGroupTest({studio,card,esc,getState,useMove}) {
     $("gt-live").disabled=playing || live || empty || !!liveIssue();
     $("gt-live").title=liveIssue() || "在已连接的 BENI 上从头执行当前测试范围";
     $("gt-stop").disabled=!playing && !live;
+    if(actionsOnly){
+      $("action-choices").inert=live;
+      for(const id of ["gt-bpm","gt-beats","gt-repeat"])$(id).disabled=live;
+      $("action-live-readiness").textContent=liveIssue() || "真机已就绪";
+    }
   }
   function stop(){
     cancelAnimationFrame(frame);
@@ -117,36 +175,56 @@ export function createGroupTest({studio,card,esc,getState,useMove}) {
     if(plan.parts.some(({part})=>skills[part.skill].landingY))$("gt-meta").textContent+=" · 横向落点为编舞预演，真机执行原地起跳";
     const single=key.startsWith("move:");
     $("gt-scope").parentElement.hidden=g.parts.length<=1;
-    if(single)$("gt-meta").textContent=skills[key.slice(5)].hint+" · "+$("gt-meta").textContent;
+    if(single)$("gt-meta").textContent=skills[key.slice(5)].hint+(actionsOnly?"":" · "+$("gt-meta").textContent);
+    if(actionsOnly){
+      $("action-title").textContent=g.name;
+      const beats=$("action-beats");
+      if(beats.children.length!==g.parts[0].beats){
+        beats.replaceChildren(...Array.from({length:g.parts[0].beats},(_,i)=>{
+          const marker=document.createElement("span");
+          marker.textContent=i+1;
+          return marker;
+        }));
+        selectedBeat=-1;
+      }
+    }
     $("gt-edit").href=single?"#dance":"#sequence";
     $("gt-edit").textContent=single?"用于选中舞段 →":section==="preset"?"复制到自定义舞段并编辑 →":"编辑舞段 →";
     const steps=$("gt-steps");
     steps.setAttribute("aria-label",single?"同拍叠加的动作":"舞段步骤");
     if(single){
-      const layers=skills[key.slice(5)].layers;
-      steps.innerHTML=layers.map(l=>`<span class="gt-layer">${esc(skills[l.skill].name)}</span>`).join('<span aria-hidden="true">＋</span>');
+      const move=skills[key.slice(5)];
+      const labels=move.layers?.map(l=>skills[l.skill].name) ?? Object.keys(move.mix).map(axis=>actionAxes[axis]);
+      if(move.jumpPhase)labels.push("原地起跳");
+      steps.innerHTML=labels.map(label=>`<span class="gt-layer">${esc(label)}</span>`).join('<span aria-hidden="true">＋</span>');
       return;
     }
     steps.innerHTML=g.parts.map((p,i)=>`<button type="button" data-index="${i}" aria-pressed="${i===selected}" style="--ink:${axes[Object.keys(skills[p.skill].mix)[0]]?.color ?? "#ccc"}"><span><strong>${i+1}. ${esc(skills[p.skill].name)}</strong><small>${p.beats} 拍 × ${p.repeat} 轮 · ${skills[p.skill].landingY?"横移预演":skills[p.skill].command?"固件指令":p.amplitude+"%"}</small></span></button>`).join("") || "这个组还没有动作。";
   }
   async function prepare(startTime=0){
     dispose();
-    plan=rehearsal(group(),selected,solo);
+    const rehearsalGroup=group();
+    const poseSpans=actionsOnly?sameBeatPoseSpans(rehearsalGroup.parts[0].skill):undefined;
+    plan=rehearsal(rehearsalGroup,selected,solo,{fullStroke:actionsOnly});
     const root=$("gt-model");
     root.hidden=!plan.parts.length;
     $("gt-results").replaceChildren();$("gt-copy").disabled=true;
     root.querySelector(".sim-reading").textContent="";
     $("gt-time").max=plan.duration;labels();paint(Math.min(startTime,plan.duration));sync();
     if(!plan.parts.length){$("gt-status").textContent="请在顺序编排中添加动作";return;}
+    if(plan.timingIssue){$("gt-status").textContent=plan.timingIssue;return;}
     $("gt-status").textContent="正在准备 MuJoCo 场景…";
     controller=new AbortController();const {signal}=controller;
     try{
-      const {preparePhysics}=await import("./dance-physics.js?v=sidestep2");
+      const {preparePhysics}=await import("./dance-physics.js?v=axis-library1");
       signal.throwIfAborted();
-      const model=await preparePhysics({root,start:0,end:plan.duration,viewpoint,ensemble:cast,
+      const camera=actionsOnly?(plan.jumpTimes.length?jumpViewpoint:homeViewpoint):viewpoint;
+      const model=await preparePhysics({root,start:0,end:plan.duration,viewpoint:camera,ensemble:cast,stage:actionsOnly,poseSpans,
         sample:t=>plan.at(t).signal,story:plan.story,hits:plan.hits,jumpTimes:plan.jumpTimes,signal,onProgress:()=>{}});
       if(signal.aborted){model.dispose();return;}
-      scene=model;renderReport();paint(position);
+      scene=model;
+      if(actionsOnly)scene.changeLook("atrium");
+      renderReport();paint(position);
       if(solo || key.startsWith("move:")){
         const primary=Object.keys(skills[plan.parts[0].part.skill].mix)[0];
         if(primary==="roll")scene.frontView();
@@ -174,7 +252,7 @@ export function createGroupTest({studio,card,esc,getState,useMove}) {
   }
   function playSim(){
     if(!scene || live || playing)return;
-    if(position>=plan.duration-.001)position=0;
+    if(actionsOnly || position>=plan.duration-.001)position=0;
     const from=position,start=performance.now();playing=true;sync();$("gt-status").textContent="仿真中";
     function tick(){
       const t=Math.min(plan.duration,from+(performance.now()-start)/1000);
@@ -186,8 +264,9 @@ export function createGroupTest({studio,card,esc,getState,useMove}) {
   }
   function playLive(){
     if(live || playing || !plan.parts.length || liveIssue())return;
-    live=true;$("gt-model").hidden=true;$("gt-status").textContent="真机执行中";sync();
-    const started=studio.playTest({parts:plan.parts.map(p=>p.part),bpm:group().bpm,onTick:paint,onStop:message=>{
+    live=true;$("gt-model").hidden=!actionsOnly;$("gt-status").textContent="真机执行中";sync();
+    const started=studio.playTest({parts:plan.parts.map(p=>p.part),bpm:group().bpm,fullStroke:actionsOnly,
+      sample:actionsOnly?t=>plan.at(t).signal:undefined,onTick:paint,onStop:message=>{
       live=false;if(!$("gt-group"))return;
       $("gt-model").hidden=false;$("gt-status").textContent=message;paint(position,{});sync();
     }});
@@ -221,12 +300,62 @@ export function createGroupTest({studio,card,esc,getState,useMove}) {
   }
   function bind(){
     preferred=readDefaultAmplitude();override=null;
-    if(linkedPreset){
+    if(linkedPreset && !actionsOnly){
       const index=groupTemplates.findIndex(t=>t.id===linkedPreset);
       if(index>=0){section="preset";lastPick.preset="preset-"+index;}
       linkedPreset=null;
     }
-    showSection(section);
+    if(actionsOnly){
+      const previousSection=section;
+      showSection("move");
+      section=previousSection;
+      const choices=$("action-choices");
+      const buttons=Array.from(choices.querySelectorAll("[data-action-move]"));
+      const filters=$("action-filters"),search=$("action-search");
+      let filter="全部";
+      function selectMove(id){
+        homePick=id;key="move:"+id;selected=0;solo=false;
+        for(const button of buttons)button.setAttribute("aria-pressed",String(button.dataset.actionMove===id));
+      }
+      selectMove(homePick ?? buttons[0].dataset.actionMove);
+      choices.onclick=event=>{
+        const id=event.target.closest("[data-action-move]")?.dataset.actionMove;
+        if(!id || id===homePick || live)return;
+        selectMove(id);prepare();
+      };
+      function filterActions(){
+        const query=search.value.trim().toLowerCase();
+        for(const group of choices.children){
+          const label=group.dataset.actionGroup,chosen=filter==="全部" || filter===group.dataset.actionKind;
+          let matches=0;
+          for(const button of group.querySelectorAll("[data-action-move]")){
+            const move=skills[button.dataset.actionMove];
+            button.hidden=![button.textContent,move.hint,label].some(text=>text.toLowerCase().includes(query));
+            if(!button.hidden)matches++;
+          }
+          group.hidden=!chosen || matches===0;
+        }
+        $("action-empty").hidden=Array.from(choices.children).some(group=>!group.hidden);
+        choices.scrollTop=0;
+      }
+      search.oninput=filterActions;
+      filters.onclick=event=>{
+        const button=event.target.closest("[data-action-filter]");
+        if(!button)return;
+        filter=button.dataset.actionFilter;
+        for(const tab of filters.children)tab.setAttribute("aria-pressed",String(tab===button));
+        filterActions();
+      };
+      for(const field of ["bpm","beats","repeat"]){
+        const input=$("gt-"+field);
+        input.value=timing[field];
+        input.onchange=()=>{
+          const value=Number(input.value);
+          if(live || !input.value || !input.checkValidity()){input.value=timing[field];return;}
+          timing[field]=value;prepare();
+        };
+      }
+    }else showSection(section);
     selected=Math.min(selected,Math.max(0,group().parts.length-1));
     function resetRange(){selected=0;solo=false;override=null;prepare();}
     $("gt-sections").onclick=e=>{
@@ -243,8 +372,9 @@ export function createGroupTest({studio,card,esc,getState,useMove}) {
     };
     slider.onchange=()=>{
       if(live)return;
-      override=slider.valueAsNumber;
-      prepare(position);
+      if(actionsOnly)homeAmplitude=slider.valueAsNumber;
+      else override=slider.valueAsNumber;
+      prepare(actionsOnly?0:position);
     };
     $("gt-save-amplitude").onclick=()=>{
       const value=slider.valueAsNumber;

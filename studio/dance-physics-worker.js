@@ -27,10 +27,17 @@ function rehearsalController(policy,sim,stance,initialMode) {
     observationSize:policy.observationSize,
     async predict(obs){
       const target=obs[28];
+      const jump=sim.jumpController;
+      // A landed jump can still be tracked for readiness. Resume the next
+      // gesture once the jump animation is over and the wheels have settled.
+      const poseRequested=target || obs[29] || Math.abs(obs[30]-.11)>1e-5;
+      const readyToPose=jump.landed && jump.frame<0 &&
+        (jump.readyHold>=15 || (poseRequested && jump.age-jump.landAge>=30 && sim.contacts().wheels.every(Boolean)));
+      const jumpMotion=jump.tracking && !readyToPose;
       // Keep the rolling policy active through braking and pivots. Anchoring
       // the wheels while the body is still moving makes the chassis rock.
-      holding=!sim.jumpController.tracking && stanceMode(obs[6],obs[8],target,obs[29],obs[30],holding);
-      if(target && !holding && !sim.jumpController.tracking){
+      holding=!jumpMotion && stanceMode(obs[6],obs[8],target,obs[29],obs[30],holding);
+      if(target && !holding && !jumpMotion){
         const x=obs[3],z=obs[5],sin=Math.sin(target),cos=Math.cos(target);
         obs[3]=cos*x+sin*z;
         obs[5]=cos*z-sin*x;
@@ -39,7 +46,7 @@ function rehearsalController(policy,sim,stance,initialMode) {
       if(holding)stance.apply(action,obs);else stance.release();
       // The score specifies head yaw relative to the base. Send that position to
       // the simulated yaw servo while the learned policy balances the chassis.
-      if(!sim.jumpController.tracking)action[yawAction]=obs[31]/HEAD_YAW_ACTION_SCALE;
+      if(!jumpMotion)action[yawAction]=obs[31]/HEAD_YAW_ACTION_SCALE;
       return action;
     },
   };
