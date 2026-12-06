@@ -61,6 +61,8 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory legacy
 
 ## 项目结构
 
+协作开发或使用代码 Agent 时，可以从[开发导航](agent.md)找到对应模块、舞谱的时间单位和离线排练的验证方法。
+
 | 路径 | 内容 |
 | --- | --- |
 | [studio/](studio/) | 浏览器编辑台、音轨、动作库、六轴舞步和舞台预演 |
@@ -69,3 +71,15 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory legacy
 | [dance_assist.py](dance_assist.py) | 选区分析、歌词识别和可选的 Codex 编辑入口 |
 | [works/](works/) | 可以随项目携带的作品包 |
 | [licenses/](licenses/) | Open Beni 与随附运行库的许可证和声明 |
+
+## 参考项目与研究
+
+### 机器人与仿真
+
+- **OpenBeni，Mondo Robotics。** 编舞台的 MuJoCo 预演沿用上游的 BENI 机器人模型、贴图、ONNX 运动策略和浏览器仿真代码，并在这个基础上加入编舞时间线、舞台与队形。[OpenBeni 官方仓库](https://github.com/Mondo-Robotics/Open-Beni)
+- **Beni SDK，Mondo Robotics。** 真机客户端依据官方协议文档实现局域网配对、WebRTC DataChannel、运动指令编码与机身状态订阅。连接真机需要设备和 Mondo App 已开通 SDK 访问。[Beni SDK 官方仓库](https://github.com/Mondo-Robotics/Beni-SDK)
+
+### 音乐与动作匹配
+
+- **Kang Chen 等，*ChoreoMaster: Choreography-Oriented Music-Driven Dance Synthesis*，ACM Transactions on Graphics / SIGGRAPH 2021。** 论文在乐句层面匹配音乐与舞蹈的风格和节奏，再连接舞段。Beni Choreo 借鉴了这个编排尺度。橙色区间容纳完整动作组，本地评分结合该段的音乐强度、重音和动作周期来选择舞步。[论文 DOI](https://doi.org/10.1145/3450626.3459932) · [作者项目页与演示](https://netease-gameai.github.io/ChoreoMaster/)
+- **Ho Yin Au、Jie Chen、Junkun Jiang、Yike Guo，*ChoreoGraph: Music-conditioned Automatic Dance Choreography over a Style and Tempo Consistent Dynamic Graph*，ACM Multimedia 2022。** 论文将舞段与音乐局部对拍，并把动作完整性和过渡平滑度纳入衔接选择。编舞台借鉴了这两个判断。组内将压肩、点头等动作的姿态峰值对齐细拍，跨组按前一步结束和后一步开始的六轴姿态差给过渡评分。[论文 DOI](https://doi.org/10.1145/3503161.3547797) · [开放全文](https://arxiv.org/abs/2207.07386)
